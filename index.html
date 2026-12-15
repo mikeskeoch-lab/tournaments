@@ -2446,7 +2446,7 @@ window.HUB={ok,test:!!c.testSite,stale(){},onChange(f){change=f},load,
   who:()=>admin?'organizer':keeper?'scorekeeper':'',
   async start(){if(!ok||!store.get('hub-in'))return;try{await load();if(!user)return store.set('hub-in',null);
     if(user.isAnonymous){const k=await call('keepers/'+user.uid);if(k){await claim(k.tid,k.pin);keeper=k}}else await checkAdmin()}catch{}},
-  async google(){const a=await load();keeper=null;user=(await a.signInWithPopup(new firebase.auth.GoogleAuthProvider())).user;await checkAdmin();
+  async google(){const a=await load();keeper=null;const g=new firebase.auth.GoogleAuthProvider();g.setCustomParameters({prompt:'select_account'});user=(await a.signInWithPopup(g)).user;await checkAdmin();
     if(!admin){const e=user.email;await a.signOut();user=null;throw{msg:`${e} isn’t the organizer account for this site.`}}store.set('hub-in',1);change()},
   async pin(tid,pin){const a=await load();if(!user||!user.isAnonymous)user=(await a.signInAnonymously()).user;try{await claim(tid,pin)}catch(e){throw e.code=='invalid_argument'?{msg:'That PIN isn’t right for this tournament.'}:e}
     keeper={tid,pin};store.set('hub-in',1);change()},
