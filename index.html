@@ -2455,12 +2455,20 @@ const c=window.HUB_CONFIG||{},DBU=(c.databaseURL||'').trim().replace(/\/+$/,''),
 const SDK='https://www.gstatic.com/firebasejs/13.5.1/firebase-';
 let user=null,admin=false,keeper=null,pins={},busy=0,last=0,subs=[],change=()=>{},sdk=null;
 const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}}};
+/* Practice mode: the organizer loads a practice file and everything reads and writes a copy held in this browser tab only. */
+const PR={on:false,d:null};try{const v=sessionStorage.getItem('hub-practice');if(v){PR.d=JSON.parse(v);PR.on=true}}catch{}
+const prSave=()=>{try{sessionStorage.setItem('hub-practice',JSON.stringify(PR.d))}catch{}};
+const prFix=x=>Array.isArray(x)?x.map(prFix):x&&typeof x=='object'?(x['.sv']=='timestamp'?Date.now():Object.fromEntries(Object.entries(x).map(([k,v])=>[k,prFix(v)]).filter(([k,v])=>v!=null&&!(typeof v=='object'&&!Array.isArray(v)&&!Object.keys(v).length)))):x;
+function prCall(path,method,body){const ks=path.split('/').filter(Boolean);
+  if(method=='GET'){let v=PR.d;for(const k of ks){v=v?.[k];if(v==null)return null}return JSON.parse(JSON.stringify(v))}
+  let o=PR.d;for(const k of ks.slice(0,-1)){o=o[k]&&typeof o[k]=='object'?o[k]:(o[k]={})}const k=ks.at(-1),v=body==null||method=='DELETE'?null:prFix(body);
+  v==null||(typeof v=='object'&&!Array.isArray(v)&&!Object.keys(v).length)?delete o[k]:o[k]=v;prSave();return v}
 const real=p=>p.replace(/^tournaments/,'pub/tournaments').replace(/^scores\/([^/]+)\/m/,'pub/scores/$1').replace(/^site\//,'pub/');
 const enc=(p,d)=>p.startsWith('scores/')&&d?{...d,...(d.s?{s:d.s.map(x=>x??'').join(',')}:{})}:d;
 const arr=x=>x&&!Array.isArray(x)&&typeof x=='object'?Object.keys(x).sort((a,b)=>a-b).map(k=>x[k]):x; // the database can hand lists back as numbered objects
 const tidy=d=>d&&d.teams?{...d,courts:arr(d.courts),times:arr(d.times),coin:arr(d.coin),seeds:arr(d.seeds),accept:arr(d.accept),teams:Object.fromEntries(Object.entries(d.teams).map(([k,v])=>[k,arr(v)]))}:d;
 const dec=(p,d)=>p.startsWith('tournaments')?tidy(d):p.startsWith('scores/')&&d&&typeof d.s=='string'?{...d,s:d.s.split(',').map(x=>x===''?null:+x)}:d;
-async function call(path,method='GET',body){const tok=user?'?auth='+encodeURIComponent(await user.getIdToken()):'';
+async function call(path,method='GET',body){if(PR.on)return prCall(path,method,body);const tok=user?'?auth='+encodeURIComponent(await user.getIdToken()):'';
   const r=await fetch(`${DBU}/${path}.json${tok}`,{method,cache:'no-store',...(body===undefined?{}:{body:JSON.stringify(body)})});
   if(r.status==401||r.status==403)throw{code:'invalid_argument'};if(!r.ok)throw{code:'unavailable'};return r.json()}
 async function write(p,d){busy++;try{await call(real(p),d==null?'DELETE':'PUT',d==null?undefined:enc(p,d))}finally{busy--;last=Date.now()}}
@@ -2494,11 +2502,12 @@ const regApi={ekey,raw:p=>call(p),
   async signup(d,tids){const a=await load();if(!user)user=(await a.signInAnonymously()).user;const e=ekey(d.email),out={};
     for(const t of tids){try{await call(`entries/${e}/${t}`,'PUT',{...d,at:{'.sv':'timestamp'}});out[t]='ok'}catch(x){out[t]=x.code=='invalid_argument'?'dup':'err'}}return out}};
 
-window.HUB={...regApi,ok,test:!!c.testSite,stale(){},onChange(f){change=f},load,
+if(PR.on){admin=true;pins=PR.d.pins||{}}
+window.HUB={...regApi,ok,test:!!c.testSite,practice:{on:()=>PR.on,load(d){sessionStorage.setItem('hub-practice',JSON.stringify(d));location.hash='';location.reload()},leave(){sessionStorage.removeItem('hub-practice');location.hash='';location.reload()}},stale(){},onChange(f){change=f},load,
   db:ok&&{doc:p=>({set:d=>write(p,d),delete:()=>write(p,null),get:async()=>snap(p.split('/').pop(),p,await call(real(p)))}),collection:p=>({onSnapshot:cb=>watch(p,cb)})},
   role:tid=>admin?'admin':keeper&&keeper.tid==tid?'keeper':'',
   who:()=>admin?'organizer':keeper?'scorekeeper':coach?'coach':'',
-  async start(){if(!ok||!store.get('hub-in'))return;try{await load();if(!user)return store.set('hub-in',null);
+  async start(){if(PR.on){change();return}if(!ok||!store.get('hub-in'))return;try{await load();if(!user)return store.set('hub-in',null);
     if(user.isAnonymous){const k=await call('keepers/'+user.uid).catch(()=>null);if(k){await claim(k.tid,k.pin).then(()=>keeper=k,()=>{})}
     const c=await call('coaches/'+user.uid).catch(()=>null);if(c){await cclaim(c.e,c.pin).then(()=>coach=c,()=>call('coaches/'+user.uid,'DELETE').catch(()=>{}))}}else await checkAdmin()}catch{}},
   async google(){const a=await load();keeper=null;coach=null;const g=new firebase.auth.GoogleAuthProvider();g.setCustomParameters({prompt:'select_account'});user=(await a.signInWithPopup(g)).user;await checkAdmin();
@@ -2508,7 +2517,7 @@ window.HUB={...regApi,ok,test:!!c.testSite,stale(){},onChange(f){change=f},load,
   async reset(email){const a=await load();await a.sendPasswordResetEmail(email)},
   async pin(tid,pin){const a=await load();if(!user||!user.isAnonymous)user=(await a.signInAnonymously()).user;try{await claim(tid,pin)}catch(e){throw e.code=='invalid_argument'?{msg:'That PIN isn’t right for this tournament.'}:e}
     keeper={tid,pin};store.set('hub-in',1);change()},
-  async out(){try{const a=await load();if(user?.isAnonymous){await call('keepers/'+user.uid,'DELETE').catch(()=>{});await call('coaches/'+user.uid,'DELETE').catch(()=>{})}await a.signOut()}catch{}user=null;admin=false;keeper=null;coach=null;pins={};store.set('hub-in',null);change()},
+  async out(){if(PR.on)return HUB.practice.leave();try{const a=await load();if(user?.isAnonymous){await call('keepers/'+user.uid,'DELETE').catch(()=>{});await call('coaches/'+user.uid,'DELETE').catch(()=>{})}await a.signOut()}catch{}user=null;admin=false;keeper=null;coach=null;pins={};store.set('hub-in',null);change()},
   getPin:t=>pins[t]||'',async setPin(t,p){await call('pins/'+t,p?'PUT':'DELETE',p||undefined);p?pins[t]=p:delete pins[t]},
   newPin:()=>String(100000+crypto.getRandomValues(new Uint32Array(1))[0]%900000)};
 }
@@ -2744,6 +2753,7 @@ const curSlot=()=>{const t=T[tid];if(t.date==today()&&!ALL.some(m=>C.R[m.id].any
 const TABS=[['home','Home'],['schedule','Schedule'],['pools','Pools'],['bracket','Playoff Brackets'],['map','Map'],['seeding','Seeding'],['ties','Tiebreakers'],['info','Info'],['coaches','Coaches'],['scores','Enter scores',1],['signups','Sign-ups',2],['setup','Setup',2]];
 const org=()=>admin&&!as, keeper=()=>as=='keeper'||(canWrite&&!admin&&!as), may=t=>(C?.bb&&['pools','seeding','ties'].includes(t[0]))||(C?.bd&&['seeding','ties'].includes(t[0]))||(C?.jb&&['bracket','seeding','ties'].includes(t[0]))||(t[0]=='seeding'&&!F.seeded)||(t[0]=='map'&&!MAP)||((t[0]=='coaches'||t[0]=='signups')&&!HUB)?false:!t[2]||org()||(t[2]==1&&keeper());
 let down=false,pend=false;
+const PRB='<b>Practice mode.</b> Only you can see this. Nothing is saved online, and closing this tab ends it. <button data-prleave>Leave practice</button>';
 function roles(){if(!HUB)return;const x=HUB.role(tid);canWrite=!!x;admin=x=='admin';if(canWrite&&!admin&&gym<0)gym=+(ls.get('hc-gym')??0)}
 function foot(){if(!HUB)return;const w=HUB.who();$('#acct').innerHTML=w?`<span>Signed in as ${w}</span><button data-out>Log Out</button>`:'<button data-tab="signin">Admin Login</button>'}
 function morph(a,b){const f=document.activeElement;if(a.nodeType!=b.nodeType||a.nodeName!=b.nodeName||(a.id||'')!=(b.id||'')&&!a.contains(f))return a.replaceWith(b);
@@ -2754,7 +2764,7 @@ function morph(a,b){const f=document.activeElement;if(a.nodeType!=b.nodeType||a.
 function render(force){if(down&&!force){pend=true;return}roles();compute();foot();if((tab=='coaches'||tab=='home')&&ME==null)loadMine();document.body.classList.toggle('athome',tab=='home');if((tab=='signups'||tab=='setup')&&ENT==null)loadEnt();const tk=Object.keys(T).sort((a,b)=>(T[b].date||'').localeCompare(T[a].date||'')||a.localeCompare(b));
   {const g={};tk.forEach(i=>(g[sportOf(T[i])+' · '+(T[i].division||'Other')]||=[]).push(i));$('#pickT').innerHTML=(tab=='home'?'<option value="" selected>Choose a tournament</option>':'')+Object.keys(g).sort().map(k=>`<optgroup label="${esc(k)}">${g[k].map(i=>`<option value="${esc(i)}" ${i==tid&&tab!='home'?'selected':''}>${esc([T[i].name,(T[i].date||'').slice(0,4)].filter(Boolean).join(' · '))}</option>`).join('')}</optgroup>`).join('')}
   if(!C&&tab=='signin'&&HUB){if(force||!$('#pform'))$('#main').innerHTML=V.signin();$('#sub').textContent='No tournament yet';return}
-  if(tab=='home'&&ready){$('#ttl').textContent='Hayden Tournament Hub';$('#sub').textContent='Live scores, schedules, standings and playoff brackets';$('#note').hidden=true;const st=stale?'Can’t reach the latest scores right now.':HUB?.test?'Test site. These are not real tournament results.':'';$('#stat').hidden=!st;$('#stat .w').textContent=st;$('#nav').innerHTML='';if(force||!$('#main').contains(document.activeElement))$('#main').innerHTML=V.home();return}
+  if(tab=='home'&&ready){$('#ttl').textContent='Hayden Tournament Hub';$('#sub').textContent='Live scores, schedules, standings and playoff brackets';$('#note').hidden=true;const st=HUB?.practice?.on()?PRB:stale?'Can’t reach the latest scores right now.':HUB?.test?'Test site. These are not real tournament results.':'';$('#stat').hidden=!st;$('#stat .w').innerHTML=st;$('#nav').innerHTML='';if(force||!$('#main').contains(document.activeElement))$('#main').innerHTML=V.home();return}
   if(C&&tab=='follow'){$('#ttl').textContent=C.t.name;$('#sub').textContent=[C.t.division,nice(C.t.date)].filter(Boolean).join(', ');$('#nav').innerHTML='';if(force||!$('#folf'))$('#main').innerHTML=V.follow();return}
   if(!C&&tab=='fresh'&&admin){if(force||!$('#fform'))$('#main').innerHTML=V.fresh();return}
   if(!C&&tab=='coaches'&&HUB){$('#nav').innerHTML='';$('#sub').textContent='Coaches Portal';if(force||!$('#main form'))$('#main').innerHTML=V.coaches();return}
@@ -2763,7 +2773,7 @@ function render(force){if(down&&!force){pend=true;return}roles();compute();foot(
   $('#ttl').textContent=C.t.name;$('#sub').textContent=[C.t.division,nice(C.t.date)].filter(Boolean).join(', ');
   $('#pickTeam').innerHTML='<option value="">'+(C.bd||C.jb?'All schools':'All teams')+'</option>'+(C.bb||C.bd||C.jb?teamsOf(tid).sort((a,b)=>a[1].localeCompare(b[1])).map(([i,n])=>`<option value="${i}" ${i==team?'selected':''}>${esc(n)}</option>`).join(''):LET.map(p=>`<optgroup label="Pool ${p}">${ids(p).map(i=>`<option value="${i}" ${i==team?'selected':''}>${esc(nm(i))}</option>`).join('')}</optgroup>`).join(''));
   $('#note').hidden=!C.t.notice;$('#note .w').textContent=C.t.notice||'';
-  const st=as?`<button data-as="">Back to organizer view</button> ${as=='coach'?'This is what coaches and players see.':'This is what scorekeepers see. Scores you enter here are real.'}`:!db&&ready?(HUB?'Setup isn’t finished: add your Firebase details to config.js.':''):stale?'Can’t reach the latest scores right now. These may be out of date.':HUB?.test?'Test site. These are not real tournament results.':'';
+  const st=as?`<button data-as="">Back to organizer view</button> ${as=='coach'?'This is what coaches and players see.':'This is what scorekeepers see. Scores you enter here are real.'}`:!db&&ready?(HUB?'Setup isn’t finished: add your Firebase details to config.js.':''):HUB?.practice?.on()?PRB:stale?'Can’t reach the latest scores right now. These may be out of date.':HUB?.test?'Test site. These are not real tournament results.':'';
   $('#stat').hidden=!st;$('#stat .w').innerHTML=st;
   $('#nav').innerHTML=TABS.filter(may).sort((a,b)=>{if(!C?.bd)return 0;const r=t=>t[0]=='pools'?TABS.findIndex(x=>x[0]=='bracket')+.5:TABS.indexOf(t);return r(a)-r(b)}).filter(t=>t[0]!='coaches'||org()||HUB?.coach?.()).map((t,i)=>`<button data-tab="${t[0]}" class="${t[0]=='scores'?'org':''}" ${t[0]==tab?'aria-current="page"':''}>${C?.jb&&JBL[t[0]]||C?.bd&&BDL[t[0]]||t[1]}</button>`).join('');
   const a=document.activeElement,main=$('#main');
@@ -2883,7 +2893,7 @@ function sportBar(){const have=SPORTS.filter(s=>Object.values(T).some(t=>sportOf
   return`<div class="chips" role="group" aria-label="Sport">${['',...have].map(s=>`<button data-sport="${s}" aria-pressed="${s==sportPick}">${s||'All sports'}</button>`).join('')}</div>`}
 Object.assign(V,{
 home(){const ids=Object.keys(T),cur=ids.filter(i=>when(T[i])!='past'),past=ids.filter(i=>when(T[i])=='past'),who=HUB?.coach?.();
-  if(org())return`<h2>Welcome back</h2><div class="pick2"><button class="go big" data-new>Start a new tournament</button></div><h2 style="margin-top:30px">Open a tournament</h2>${sportBar()}${ids.length?groupList(ids):'<p class="mute">No tournaments yet.</p>'}`;
+  if(org())return`<h2>Welcome back</h2><div class="pick2"><button class="go big" data-new>Start a new tournament</button></div>${HUB?.practice&&!HUB.practice.on()?`<details class="cc" style="margin-top:18px"><summary>Practice mode</summary><p class="mute" style="margin:8px 0">Load a practice file to try the site with real names. Everything stays in this browser tab. Nothing is saved online, and fans and coaches can’t see it.</p><label class="btn">Load practice file<input type="file" id="prfile" accept=".json,application/json" hidden></label></details>`:''}<h2 style="margin-top:30px">Open a tournament</h2>${sportBar()}${ids.length?groupList(ids):'<p class="mute">No tournaments yet.</p>'}`;
   let coachPart='';
   if(HUB&&who){const M=ME?Object.entries(ME).filter(([i])=>T[i]):null,st={'':'Waiting',in:'Confirmed',wait:'Waitlist',out:'Not entered'};
     coachPart=`<section class="cc wel"><h2>Your tournaments</h2><p class="mute">Logged in as ${esc(who)}</p>${!M?'<p class="mute">Loading…</p>':M.length?groupList(M.map(x=>x[0]),Object.fromEntries(M.map(([i,x])=>[i,st[x.adm?.s||'']]))):'<p>You aren’t signed up for any tournaments yet.</p>'}<div class="bar" style="margin:4px 0 0"><button class="go" data-tab="coaches">Sign up or update team info</button></div></section>`}
@@ -3191,6 +3201,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if('ddone'in D){const f=document.activeElement;if(f?.dataset?.di){dcommit(f);f.blur()}setTimeout(()=>{const m=bdM(mid);toast(!m?.r.any?'Enter a score first.':m.r.bad?'Check the score: it doesn’t follow the scoring rules.':m.r.live?'Saved. Turn off On now when the match ends.':m.r.done?'Saved. This match is final.':'Saved, but there’s no winner yet.')},50)}
   else if('build'in D)buildReg();
   else if('jfill'in D)jbFill();
+  else if('prleave'in D)HUB.practice.leave();
   else if(D.bedit){EDB[D.bedit]=1;render(1)}
   else if('jdone'in D){const f=document.activeElement;if(f?.dataset?.ji){jcommit(f);f.blur()}setTimeout(()=>{const T0=jbCur();toast(!T0?.any?'Enter a score first.':T0.ms.some(m=>m.bad)?'Check the scores marked !':T0.done?'Saved. This matchup is final.':'Saved. '+T0.ms.filter(m=>!m.win).length+' match'+(T0.ms.filter(m=>!m.win).length==1?'':'es')+' still to finish.')},50)}
   else if('pullq'in D)pullQ();
@@ -3219,6 +3230,7 @@ document.addEventListener('change',e=>{const x=e.target,mid=x.closest('[data-m]'
     HUB.entryAdm(k,tid,Object.keys(a).length?a:null).then(()=>toast('Saved'),()=>toast('Not saved. Check the connection and try again.'));
     if(f=='s')needPin(R);if(f=='s'||f=='paid'){c.outerHTML=regCard(R);$('#regsum').innerHTML=regSum()}}
   else if(x.id=='mapf')addMap(x.files[0]);
+  else if(x.id=='prfile'&&x.files[0])x.files[0].text().then(v=>{const d=JSON.parse(v);if(!d?.practice||!d.pub)throw 0;HUB.practice.load(d)}).catch(()=>toast('That isn’t a practice file.'));
   else if(x.id=='pickGym'){gym=+x.value;deskSlot=null;ls.set('hc-gym',gym);render(1)}
   else if(x.id=='pickT'){if(x.value)pickTourney(x.value)}
   else if(x.id=='pickTeam'){if(tab=='home')return;team=x.value;ls.set('hc-team-'+tid,team);render(1)}
