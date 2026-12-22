@@ -145,6 +145,19 @@ ol.deck{padding-inline-start:22px}ol.deck li{margin-bottom:6px}.byec{opacity:.55
 .badf fieldset{gap:14px}.bde{display:grid;gap:6px}.bdr{display:grid;grid-template-columns:60px 1fr;gap:6px;align-items:center}.bdr input+input{grid-column:2}
 .dr{grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr))!important}
 .m .side small{display:block}
+.dv-bs{--dv:#d32f2f;--dvt:#fff}.dv-gs{--dv:#f5c400;--dvt:#111}.dv-bd{--dv:#2e7d32;--dvt:#fff}.dv-gd{--dv:#ef6c00;--dvt:#fff}.dv-xd{--dv:#7b1fa2;--dvt:#fff}
+.m.dvc{border-left:6px solid var(--dv)}.m.dvc>header{background:color-mix(in srgb,var(--dv) 22%,#fff)}.ct.dvc{border-color:var(--dv);border-width:2px}
+.dtag{display:inline-block;background:var(--dv);color:var(--dvt);border-radius:4px;padding:0 6px;font-size:13px;font-weight:700;line-height:20px}
+.chips button[class^=dv-][aria-pressed=true]{background:var(--dv);color:var(--dvt);border-color:var(--dv)}.chips button[class^=dv-]{border-left:5px solid var(--dv)}
+.code{font-weight:700;color:var(--ink,#111)}
+.m.f-on,.legend i.f-on{background:#fff4a8}.m.f-win,.legend i.f-win{background:#d8f0da}.m.f-loss,.legend i.f-loss{background:#fbd5d5}.m.f-out,.legend i.f-out{background:#e57373}.m.f-out .side{color:#3b0000}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin:0 4px 0 12px;border:1px solid #0002}.legend i:first-child{margin-left:0}
+.folbox{border:1px solid var(--line);border-radius:6px;padding:10px 14px;margin:12px 0}.fol{margin:6px 0;padding-inline-start:20px}.fol li{margin:3px 0}.fol .oc{color:#b8860b}
+li.f-me{background:#fff4a8}
+.callnext{background:#fff8d6;border:1px solid #e0c200;border-radius:6px;padding:8px}.callnext p{margin:0 0 4px}.ann{font-size:17px}
+.pth{font-size:12px;color:var(--mute);padding:4px 10px 6px;margin:0;border-top:1px solid var(--line)}
+.bdbr{position:relative}.bdbr>svg.lnk{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}.bdbr>svg.lnk path{fill:none;stroke:#8a8a8a;stroke-width:2}.bdbr .bc{position:relative;z-index:1}
+.ent2{display:grid;grid-template-columns:minmax(0,1fr) repeat(var(--n),46px);gap:6px;align-items:center;padding:8px 10px}.ent2 input{width:100%;text-align:center;padding:6px 2px}.ent2 b small{display:block;font-weight:400;color:var(--mute);font-size:12px}.ent2 .gh{text-align:center;font-size:13px}.ct .ft{flex-wrap:wrap}.ct h3 small.dtag{color:var(--dvt)}
 .okmsg{background:#e7f4ea;border-left:4px solid #2e7d32;padding:10px 12px;border-radius:4px}.bdsum h4{font-size:18px}.bdsum h5{font-size:15px;margin-top:6px}.bdsum dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 16px;margin:0}.bdsum dt{font-weight:700}.bdsum dd{margin:0}details.cc{margin-top:22px}details.cc summary{cursor:pointer;font-weight:600}
 .jms{display:grid;gap:4px;padding:8px 12px 4px}.jm{display:grid;grid-template-columns:44px 1fr 1fr 18px;gap:8px;align-items:center}.jm span{font-weight:700;color:var(--mute)}.jm b{text-align:center}.jm b.w{color:var(--ink,inherit);text-decoration:underline}.jm input{width:100%;text-align:center}.bmsg{padding:0 10px 10px}
 </style>
@@ -2761,7 +2774,7 @@ function morph(a,b){const f=document.activeElement;if(a.nodeType!=b.nodeType||a.
   if(a.classList.contains('msg'))return;for(const t of [...a.attributes])if(!b.hasAttribute(t.name))a.removeAttribute(t.name);for(const t of b.attributes)if(a.getAttribute(t.name)!=t.value)a.setAttribute(t.name,t.value);
   if(a.nodeName=='INPUT'){if(a!=f)a.value=b.value;return}if(a.nodeName=='SELECT'){if(a!=f){a.innerHTML=b.innerHTML;a.value=b.value}return}
   const x=[...a.childNodes],y=[...b.childNodes];y.forEach((n,i)=>x[i]?morph(x[i],n):a.append(n));x.slice(y.length).forEach(n=>n.remove())}
-function render(force){if(down&&!force){pend=true;return}roles();compute();foot();if((tab=='coaches'||tab=='home')&&ME==null)loadMine();document.body.classList.toggle('athome',tab=='home');if((tab=='signups'||tab=='setup')&&ENT==null)loadEnt();const tk=Object.keys(T).sort((a,b)=>(T[b].date||'').localeCompare(T[a].date||'')||a.localeCompare(b));
+function render(force){if(down&&!force){pend=true;return}roles();compute();if(C?.bd)loadPriv();setTimeout(()=>{if(C?.bd&&tab=='bracket')bdLines()});foot();if((tab=='coaches'||tab=='home')&&ME==null)loadMine();document.body.classList.toggle('athome',tab=='home');if((tab=='signups'||tab=='setup')&&ENT==null)loadEnt();const tk=Object.keys(T).sort((a,b)=>(T[b].date||'').localeCompare(T[a].date||'')||a.localeCompare(b));
   {const g={};tk.forEach(i=>(g[sportOf(T[i])+' · '+(T[i].division||'Other')]||=[]).push(i));$('#pickT').innerHTML=(tab=='home'?'<option value="" selected>Choose a tournament</option>':'')+Object.keys(g).sort().map(k=>`<optgroup label="${esc(k)}">${g[k].map(i=>`<option value="${esc(i)}" ${i==tid&&tab!='home'?'selected':''}>${esc([T[i].name,(T[i].date||'').slice(0,4)].filter(Boolean).join(' · '))}</option>`).join('')}</optgroup>`).join('')}
   if(!C&&tab=='signin'&&HUB){if(force||!$('#pform'))$('#main').innerHTML=V.signin();$('#sub').textContent='No tournament yet';return}
   if(tab=='home'&&ready){$('#ttl').textContent='Hayden Tournament Hub';$('#sub').textContent='Live scores, schedules, standings and playoff brackets';$('#note').hidden=true;const st=HUB?.practice?.on()?PRB:stale?'Can’t reach the latest scores right now.':HUB?.test?'Test site. These are not real tournament results.':'';$('#stat').hidden=!st;$('#stat .w').innerHTML=st;$('#nav').innerHTML='';if(force||!$('#main').contains(document.activeElement))$('#main').innerHTML=V.home();return}
@@ -2996,81 +3009,122 @@ const bdKind=t=>(t.format||'').slice(4); // reg, fin or ghac
 const bdDivs=t=>D5.flatMap(([k])=>bdKind(t)=='reg'?[k+'h']:[k+'h',k+'o']);
 const bdTpl=(t,k)=>bdKind(t)=='reg'?BDT.reg:bdKind(t)=='fin'&&k[2]=='h'?BDT.fin:BDT.oct;
 const isBD=t=>sportOf(t)=='Badminton'&&/^bad-/.test(t?.format||'');
-const pslot=v=>{if(!v)return{bye:1};const[n,s='']=String(v).split('|');return{n,s}};
+// a draw slot is "Name|School|Code" (code like NEL1). Public draws keep first names only; full names live in priv/{tid} for the organizer.
+const pslot=v=>{if(!v)return{bye:1};const[n,s='',c='']=String(v).split('|').map(x=>x.trim());return{n,s,c}};
 const who=x=>x.bye?'Bye':x.n?x.n:x.txt;
-function bdResult(g,d,sides){const s=d?.s||[],live=!!d?.live,v=i=>num(s[i]);let a=0,b=0,ok=[],any=false;
+const btag=x=>x.c||x.s||'';
+const firstN=n=>String(n||'').split('/').map(p=>p.trim().split(/\s+/)[0]||'').filter(Boolean).join(' / ');
+const pubSlot=v=>{if(!v)return'';const o=pslot(v);return[firstN(o.n),o.s,o.c].join('|')};
+const KNOWNC={'abbey park':'AP','acton':'ACT','aldershot':'ALD','burlington central':'BC','chisholm academy':'CA','craig kielburger':'CK','craig kilburger':'CK','elsie mcgill':'EM','georgetown':'GEO','garth webb':'GW','iroquois ridge':'IR',"king's christian":'KCC','kings christian':'KCC','maclachlan college':'MAC','milton':'MIL','mmr':'MMR','m.m. robinson':'MMR','nelson':'NEL','oakville trafalgar':'OT','ta blakelock':'TAB','t.a. blakelock':'TAB','white oaks':'WO','dr. frank j. hayden':'FH','frank hayden':'FH','hayden':'FH'};
+function defCode(s){const k=String(s||'').trim().toLowerCase();if(KNOWNC[k])return KNOWNC[k];const w=String(s||'').replace(/[^A-Za-z ]/g,' ').split(/\s+/).filter(x=>x&&!/^(the|of|and|dr|st|secondary|school|high|ss|hs|catholic|college|academy|c|j)$/i.test(x));
+  return(w.length>1?w.slice(0,3).map(x=>x[0]).join(''):(w[0]||'SCH').slice(0,3)).toUpperCase()}
+const codeOf=(s,t=C?.t)=>{for(const x of [t,...[].concat(t?.from||[]).map(i=>T[i]),...[].concat(t?.from||[]).flatMap(i=>[].concat(T[i]?.from||[]).map(j=>T[j]))])if(x?.codes?.[s])return x.codes[s];return defCode(s)};
+function bdResult(g,d,sides,onc){const s=d?.s||[],v=i=>num(s[i]);let a=0,b=0,any=false;
   if(sides[0].bye||sides[1].bye)return{bye:1,done:!(sides[0].txt||sides[1].txt),win:sides[0].bye?2:1,any:false,sets:[]};
-  const sets=[];for(let i=0;i<(g.c?3:1);i++){const x=v(2*i),y=v(2*i+1);if(x==null&&y==null){sets.push(null);continue}any=true;
+  const sets=[];let skip3=false;for(let i=0;i<(g.c?3:1);i++){if(i==2&&(a==2||b==2)){skip3=true;sets.push(null);continue}const x=v(2*i),y=v(2*i+1);if(x==null&&y==null){sets.push(null);continue}any=true;
     const hi=Math.max(x??0,y??0),lo=Math.min(x??0,y??0),good=x!=null&&y!=null&&(g.c?(hi==15&&lo<=13)||(hi>15&&hi<21&&hi-lo==2)||(hi==21&&lo>=19&&lo<=20):hi==25&&lo<=24);
     sets.push({x,y,ok:good});if(good)x>y?a++:b++}
-  const need=g.c?2:1,win=d?.win||(a>=need?1:b>=need?2:0);
-  return{a,b,sets,any:any||!!d?.win,live,win,forced:!!d?.win,tie:false,done:!live&&!!win,bad:sets.some(z=>z&&!z.ok&&z.x!=null&&z.y!=null)}}
+  const need=g.c?2:1,win=d?.win||(a>=need?1:b>=need?2:0),done=!!win&&(!onc||!!d?.fin);
+  return{a,b,sets,any:any||!!d?.win,live:!!onc&&!done,win,forced:!!d?.win,tie:false,done,skip3,bad:sets.some(z=>z&&!z.ok&&z.x!=null&&z.y!=null)}}
 // run one division's draw: sides, results and places
-function bdRun(t,k,sc,slots){const T0=bdTpl(t,k),S=slots||t.dr?.[k]||[],side={},R={},by={};
+function bdRun(t,k,sc,slots,where={}){const T0=bdTpl(t,k),S=slots||t.dr?.[k]||[],side={},R={},by={};
   const src=(x)=>{if(x[0]=='p'){const v=S[+x.slice(1)-1];return pslot(v)}const r=R[x.slice(1)],sd=side[x.slice(1)];if(!r||!r.done)return{txt:(x[0]=='w'?'Winner':'Loser')+' of '+x.slice(1)};const o=sd[x[0]=='w'?r.win-1:2-r.win];return o};
-  for(const g of T0.g){side[g.id]=[src(g.A),src(g.B)];if(side[g.id].every(z=>z.bye))R[g.id]={bye:1,done:1,win:1,sets:[]};else R[g.id]=bdResult(g,sc[k+'-'+g.id],side[g.id]);by[g.id]=g}
+  for(const g of T0.g){side[g.id]=[src(g.A),src(g.B)];if(side[g.id].every(z=>z.bye))R[g.id]={bye:1,done:1,win:1,sets:[]};else R[g.id]=bdResult(g,sc[k+'-'+g.id],side[g.id],where[k+'-'+g.id]);by[g.id]=g}
   const places=T0.pl.map(p=>{const r=R[p.slice(1)];if(!r?.done)return null;const o=side[p.slice(1)][p[0]=='w'?r.win-1:2-r.win];return o&&!o.bye&&o.n?o:null});
   return{T0,side,R,by,places}}
-function bdCompute(t){t.times||=[];t.courts||=[];const D={};for(const k of bdDivs(t))D[k]=bdRun(t,k,scores);
+let PRIV={};
+function loadPriv(){if(!org()||!C?.bd||!HUB?.raw||PRIV[tid]!==undefined)return;const id=tid;PRIV[id]=null;HUB.raw('priv/'+id).then(v=>{PRIV[id]=v||{};if(DRT==id&&!setDirty)DRT=null;if(tid==id)render(1)},()=>{PRIV[id]={}})}
+let setDirty=false;
+function bdCompute(t){t.times||=[];t.courts||=[];const onc=t.on||{},where={};Object.entries(onc).forEach(([c,m])=>{if(m)where[m]=c});
+  const P=org()&&PRIV[tid]?.dr,D={};for(const k of bdDivs(t))D[k]=bdRun(t,k,scores,P?.[k]?.some(Boolean)?P[k]:null,where);
   const M=[];for(const k in D)for(const g of D[k].T0.g){const sd=D[k].side[g.id],r=D[k].R[g.id];if(r.bye)continue;M.push({mid:k+'-'+g.id,k,g,sd,r,ready:sd.every(x=>x.n)})}
-  const onc=t.on||{},where={};Object.entries(onc).forEach(([c,m])=>{if(m)where[m]=c});
-  return C={bd:1,t,D,M,where,begun:M.some(m=>m.r.any)}}
+  // where each entry was knocked out: the loser of a match who plays no later match
+  const OUT=new Set();for(const k in D){const ids=D[k].T0.g.map(g=>g.id),key=x=>x&&x.n?(x.c||x.n+'|'+x.s):'';ids.forEach((id,i)=>{const r=D[k].R[id];if(r.bye||!r.done)return;const L=D[k].side[id][2-r.win],lk=key(L);if(lk&&!ids.slice(i+1).some(j=>D[k].side[j].some(x=>key(x)==lk)))OUT.add(k+'-'+id)})}
+  return C={bd:1,t,D,M,where,OUT,begun:M.some(m=>m.r.any)}}
 const bdM=mid=>C.M.find(m=>m.mid==mid);
-const mround=m=>{for(const[h,rs]of C.D[m.k].T0.rounds)for(const[l,ids]of rs)if(ids.split(' ').includes(m.g.id))return h=='Consolation'&&!/^Consolation/.test(l)?'Consolation '+l.toLowerCase():l;return''};
-const sideHtml=(x,w,me)=>`<b>${x.bye?'<span class="mute">Bye</span>':x.n?esc(x.n):`<span class="mute">${esc(x.txt)}</span>`}</b>${x.s?`<small>${esc(x.s)}</small>`:''}`;
-function bdCard(m,court){const r=m.r,sd=m.sd,c=court||C.where[m.mid];
-  const st=r.live?'<span class="live">On now</span>':r.done?'<span>Final</span>':c?'<span class="live">On court</span>':'';
+const rname=(k,id)=>{for(const[h,rs]of C.D[k].T0.rounds)for(const[l,ids]of rs)if(ids.split(' ').includes(id))return h=='Consolation'&&!/^Consolation/.test(l)?'Consolation '+l.toLowerCase():l;return''};
+const mround=m=>rname(m.k,m.g.id);
+// where the winner and loser of each game go, from the template
+const NXT={};function nextOf(T0,id){const key=T0.lab.join();const N=NXT[key]||=(()=>{const o={};T0.g.forEach(g=>[g.A,g.B].forEach(x=>{if(x[0]!='p')(o[x.slice(1)]||={})[x[0]]=g.id}));T0.pl.forEach((p,i)=>{(o[p.slice(1)]||={})[p[0]+'p']=i+1});return o})();return N[id]||{}}
+const bord=n=>n+(['th','st','nd','rd'][n%100>10&&n%100<14?0:n%10]||'th');
+const sideHtml=(x)=>`<b>${x.bye?'<span class="mute">Bye</span>':x.n?esc(x.n):`<span class="mute">${esc(x.txt)}</span>`}</b>${x.n&&btag(x)?`<small><span class="code">${esc(x.c||'')}</span>${x.c?' · ':''}${esc(x.s)}</small>`:''}`;
+const dvc=k=>'dvc dv-'+k.slice(0,2);
+const dtag=k=>`<b class="dtag dv-${k.slice(0,2)}">${dshort(k)}</b>`;
+function folCls(m){if(!team||!m.sd.some(x=>x.s==team))return'';const r=m.r;if(r.live||(!r.done&&C.where[m.mid]))return' f-on';if(!r.done)return'';const mine=m.sd[r.win-1]?.s==team;return mine?' f-win':C.OUT.has(m.mid)?' f-out':' f-loss'}
+function bdCard(m,court,path){const r=m.r,sd=m.sd,c=court||(!r.done&&C.where[m.mid]);
+  const st=r.live?'<span class="live">On court</span>':r.done?'<span>Final</span>':'';
   const row=(x,k)=>{const w=r.done&&r.win==k;return`<div class="side${w?' win':''}${x.s&&x.s==team?' me':''}"><div>${sideHtml(x)}</div><div class="sc">${r.forced?(w?'<span class="tick">Advances</span>':''):r.sets.map(z=>z?`<i${z.ok&&(k==1?z.x>z.y:z.y>z.x)?' class="w1"':''}>${(k==1?z.x:z.y)??''}</i>`:'').join('')}</div></div>`};
-  return`<article class="m"><header><span>${c?esc(C.t.courts[+c.slice(1)-1]?.name||'Court '+c.slice(1))+' · ':''}${dshort(m.k)} · ${mround(m)} · ${m.g.id}</span>${st}</header>${row(sd[0],1)}${row(sd[1],2)}</article>`}
+  const N=path&&nextOf(C.D[m.k].T0,m.g.id),pth=N?`<p class="pth">${N.w?'Winner → '+N.w:N.wp?'Winner: '+bord(N.wp):''}${' · '}${N.l?'Loser → '+N.l:N.lp?'Loser: '+bord(N.lp):'Loser is out'}</p>`:'';
+  return`<article class="m ${dvc(m.k)}${folCls(m)}" data-g="${m.g.id}"><header><span>${c?esc(C.t.courts[+c.slice(1)-1]?.name||'Court '+c.slice(1))+' · ':''}${dshort(m.k)} · ${mround(m)} · ${m.g.id}</span>${st}</header>${row(sd[0],1)}${row(sd[1],2)}${pth}</article>`}
 const COURTPREF={c1:'gs',c2:'gs',c4:'bd',c5:'bd',c6:'gd',c7:'gd',c8:'bs',c9:'bs',c3:'xd',c10:'xd'};
-const onDeck=()=>{const busy=new Set(Object.entries(C.t.on||{}).filter(([,m])=>m&&!bdM(m)?.r.done).map(x=>x[1]));
+const onDeck=()=>{const busy=new Set(Object.entries(C.t.on||{}).filter(([,m])=>m&&bdM(m)&&!bdM(m).r.done).map(x=>x[1]));
   const order=Object.fromEntries(Object.keys(C.D).map(k=>[k,C.D[k].T0.g.map(g=>g.id)]));
-  const playing=new Set(C.M.filter(m=>busy.has(m.mid)).flatMap(m=>m.sd.map(x=>x.n)));
-  return C.M.filter(m=>m.ready&&!m.r.done&&!busy.has(m.mid)).sort((a,b)=>order[a.k].indexOf(a.g.id)-order[b.k].indexOf(b.g.id)||D5.findIndex(x=>x[0]==a.k.slice(0,2))-D5.findIndex(x=>x[0]==b.k.slice(0,2))).map(m=>({...m,clash:m.sd.some(x=>playing.has(x.n))}))};
+  const ppl=x=>String(x.n||'').split('/').map(v=>v.trim()+'|'+x.s),playing=new Set(C.M.filter(m=>busy.has(m.mid)).flatMap(m=>m.sd.flatMap(ppl)));
+  return C.M.filter(m=>m.ready&&!m.r.done&&!busy.has(m.mid)).sort((a,b)=>order[a.k].indexOf(a.g.id)-order[b.k].indexOf(b.g.id)||D5.findIndex(x=>x[0]==a.k.slice(0,2))-D5.findIndex(x=>x[0]==b.k.slice(0,2))).map(m=>({...m,clash:m.sd.some(x=>ppl(x).some(v=>playing.has(v)))}))};
+const sugFor=(c,deck)=>{const pref=deck.filter(x=>!x.clash);return pref.find(x=>x.k.slice(0,2)==COURTPREF[c])||pref[0]||deck[0]};
+const vs=x=>`${esc(btag(x.sd[0])||who(x.sd[0]))} vs ${esc(btag(x.sd[1])||who(x.sd[1]))}`;
 const CPOS={c1:[1,1],c2:[1,2],c3:[1,3],c4:[2,1],c5:[2,2],c6:[3,1],c7:[3,2],c8:[4,1],c9:[4,2],c10:[4,3]};
-function courtBoard(admin){const deck=onDeck(),on=C.t.on||{},n=C.t.courts.length;
-  const cell=c=>{const i=+c.slice(1);if(i>n)return'';const m=on[c]&&bdM(on[c]),free=!m||m.r.done,pref=deck.filter(x=>!x.clash),sug=pref.find(x=>x.k.slice(0,2)==COURTPREF[c])||pref[0];
-    const P=CPOS[c];return`<section class="ct${free?' free':''}" ${P?`style="grid-column:${P[0]};grid-row:${P[1]}"`:''}><h3>${esc(C.t.courts[i-1]?.name||'Court '+i)}${COURTPREF[c]?` <small>${COURTPREF[c].toUpperCase()}</small>`:''}</h3>${m?bdCard(m,c):'<p class="mute">Empty</p>'}
-    ${admin&&free?(deck.length?`<div class="bar" style="margin:8px 0 0"><select data-pick="${c}">${deck.map(x=>`<option value="${x.mid}" ${x==sug?'selected':''}>${x.clash?'⚠ ':''}${dshort(x.k)} ${x.g.id}: ${esc(who(x.sd[0]))} v ${esc(who(x.sd[1]))}</option>`).join('')}</select><button class="go" data-call="${c}">Call</button></div>`:''):admin&&m?`<div class="bar" style="margin:8px 0 0"><button data-free="${c}">Take off court</button></div>`:''}</section>`};
+// the courts as they sit in the gym; with entry, the organizer scores matches right on the court
+function courtBoard(admin,entry){const deck=onDeck(),on=C.t.on||{},n=C.t.courts.length;
+  const cell=c=>{const i=+c.slice(1);if(i>n)return'';const m0=on[c]&&bdM(on[c]),m=m0&&!m0.r.done?m0:null,just=m0&&m0.r.done,sug=sugFor(c,deck);
+    const P=CPOS[c],pick=admin&&!m&&deck.length?`<div class="${just?'callnext':''}">${just?`<p><b>${esc(m0.g.id)} is final.</b> Announce the next match:</p>`:''}${just&&sug?`<p class="ann">${dtag(sug.k)} ${esc(sug.g.id)} · ${vs(sug)}</p>`:''}<div class="bar" style="margin:6px 0 0"><select data-pick="${c}">${deck.map(x=>`<option value="${x.mid}" ${x==sug?'selected':''}>${x.clash?'⚠ ':''}${dshort(x.k)} ${x.g.id}: ${btag(x.sd[0])||who(x.sd[0])} vs ${btag(x.sd[1])||who(x.sd[1])}</option>`).join('')}</select><button class="go" data-call="${c}">Call</button></div></div>`:'';
+    return`<section class="ct${m?' '+dvc(m.k):' free'}" ${P?`style="grid-column:${P[0]};grid-row:${P[1]}"`:''}><h3>${esc(C.t.courts[i-1]?.name||'Court '+i)}${COURTPREF[c]?` <small class="dtag dv-${COURTPREF[c]}">${COURTPREF[c].toUpperCase()}</small>`:''}</h3>${m?(entry?bdEntry(m,c):bdCard(m,c)):'<p class="mute">Empty</p>'}
+    ${pick}${admin&&m?`<div class="bar" style="margin:6px 0 0"><button data-free="${c}">Take off court</button></div>`:''}</section>`};
   const grid=`<div class="courts">${Array.from({length:n},(_,i)=>cell('c'+(i+1))).join('')}${n==10?'<div class="ctab" style="grid-column:2/4;grid-row:3">Seating and scorers’ table</div>':''}</div>`;
-  return grid+`<h2 style="margin-top:26px">On deck</h2>${deck.length?`<ol class="deck">${deck.slice(0,admin?40:12).map(x=>`<li>${x.clash?'<b class="live">Player still on court</b> · ':''}<b>${dshort(x.k)} ${x.g.id}</b> ${esc(mround(x))}: ${esc(who(x.sd[0]))}${x.sd[0].s?` (${esc(x.sd[0].s)})`:''} v ${esc(who(x.sd[1]))}${x.sd[1].s?` (${esc(x.sd[1].s)})`:''}</li>`).join('')}</ol>`:'<p class="mute">No matches are ready yet.</p>'}`}
+  return grid+`<h2 style="margin-top:26px">On deck</h2>${deck.length?`<ol class="deck">${deck.slice(0,admin?40:12).map(x=>`<li class="${x.sd.some(y=>y.s==team)?'f-me':''}">${dtag(x.k)} ${x.clash?'<b class="live">Player still on court</b> · ':''}<b>${x.g.id}</b> ${esc(mround(x))}: <b>${vs(x)}</b> <span class="mute">(${esc(who(x.sd[0]))} v ${esc(who(x.sd[1]))})</span></li>`).join('')}</ol>`:'<p class="mute">No matches are ready yet.</p>'}`}
 let DV='bsh';
-const divChips=()=>`<div class="chips" role="group" aria-label="Division">${bdDivs(C.t).map(k=>`<button data-dv="${k}" aria-pressed="${k==DV}">${dshort(k)}</button>`).join('')}</div>`;
-function placesOf(t,k,sc){return bdRun(t,k,sc).places}
+const divChips=()=>`<div class="chips" role="group" aria-label="Division">${bdDivs(C.t).map(k=>`<button data-dv="${k}" class="dv-${k.slice(0,2)}" aria-pressed="${k==DV}">${dshort(k)}</button>`).join('')}</div>`;
+function placesOf(t,k,sc,slots){return bdRun(t,k,sc,slots).places}
 const schoolsIn=()=>[...new Set(Object.values(C.t.dr||{}).flat().filter(Boolean).map(v=>pslot(v).s).filter(Boolean))].sort();
 function leaderboard(){const P={};for(const k in C.D)C.D[k].places.forEach((o,i)=>{if(o?.s&&PTS[i]){const r=P[o.s]||={h:0,o:0};r[k[2]]+=PTS[i]}});
   const L=Object.entries(P).sort((a,b)=>(b[1].h+b[1].o)-(a[1].h+a[1].o));if(!L.length)return'<p class="mute">Points appear as places are decided: 10 for 1st, then 8, 7, 6, 5 and 4.</p>';
-  const open=bdKind(C.t)!='reg';return`<table><tr><th class="l">School</th><th>High School</th>${open?'<th>Open</th><th>Total</th>':''}</tr>${L.map(([s,r],i)=>`<tr class="${s==team?'me':''}"><td class="l"><b>${i+1}. ${esc(s)}</b></td><td>${r.h}</td>${open?`<td>${r.o}</td><td><b>${r.h+r.o}</b></td>`:''}</tr>`).join('')}</table>`}
+  const open=bdKind(C.t)!='reg';return`<table><tr><th class="l">School</th><th>High School</th>${open?'<th>Open</th><th>Total</th>':''}</tr>${L.map(([s,r],i)=>`<tr class="${s==team?'me':''}"><td class="l"><b>${i+1}. ${esc(s)}</b> <small class="code">${esc(codeOf(s))}</small></td><td>${r.h}</td>${open?`<td>${r.o}</td><td><b>${r.h+r.o}</b></td>`:''}</tr>`).join('')}</table>`}
 function bdEntry(m,court){const K=keeper(),sd=m.sd,lock=K&&!m.ready,r=m.r,d=scores[m.mid]||{},s=d.s||[],n=m.g.c?3:1;
-  return`<article class="m" data-m="${m.mid}"><header><span>${court?esc(C.t.courts[+court.slice(1)-1]?.name)+' · ':''}${dshort(m.k)} · ${esc(mround(m))} · ${m.g.id}</span><span class="${r.live?'live':''}">${r.live?'On now':r.done?'Final':m.g.c?'Best 2 of 3 to 15':'1 game to 25'}</span></header><div class="ent"><span></span>${sd.map(x=>`<b>${esc(who(x))}${x.s?`<small>${esc(x.s)}</small>`:''}</b>`).join('')}
-  ${Array.from({length:n},(_,i)=>`<span class="mute">${n>1?'Game '+(i+1):'Score'}</span>${[0,1].map(k=>`<input id="${m.mid}_${2*i+k}" data-di="${2*i+k}" ${lock?'disabled':''} inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" class="${r.sets[i]?.ok&&(k?r.sets[i].y>r.sets[i].x:r.sets[i].x>r.sets[i].y)?'w1':''}" aria-label="${esc(who(sd[k]))}, ${n>1?'game '+(i+1):'score'}" value="${s[2*i+k]??''}">`).join('')}`).join('')}</div>
-  <div class="bmsg" role="status">${r.bad?`<p class="warn" style="padding:0">${m.g.c?'A game ends at 15, needs a 2-point lead after 14 all, and is capped at 21.':'A game ends at 25.'} Check the score.</p>`:''}</div>
-  ${lock?'<p class="warn">Opens when both players are known.</p>':`<div class="ft"><button class="go" data-ddone>Done</button><button data-live aria-pressed="${r.live}">On now</button>${!K?`<select data-win aria-label="Winner without scores"><option value="">By score</option>${[1,2].map(k=>`<option value="${k}" ${d.win==k?'selected':''}>${esc(who(sd[k-1]))} advances</option>`).join('')}</select>`:''}<button data-clear>Clear</button></div>`}</article>`}
+  return`<article class="m ${dvc(m.k)}" data-m="${m.mid}"><header><span>${court?esc(C.t.courts[+court.slice(1)-1]?.name)+' · ':''}${dshort(m.k)} · ${esc(mround(m))} · ${m.g.id}</span><span class="${r.live?'live':''}">${r.done?'Final':m.g.c?'Best 2 of 3 to 15':'1 game to 25'}</span></header><div class="ent2" style="--n:${n}"><span style="grid-row:1;grid-column:1"></span>${Array.from({length:n},(_,i)=>`<span class="mute gh" style="grid-row:1;grid-column:${i+2}">${n>1?'G'+(i+1):'Score'}</span>`).join('')}${sd.map((x,k)=>`<b style="grid-row:${k+2};grid-column:1">${x.c?`<span class="code">${esc(x.c)}</span> `:''}${esc(who(x))}<small>${esc(x.s||'')}</small></b>`).join('')}
+  ${Array.from({length:n},(_,i)=>{const off=i==2&&r.skip3;return[0,1].map(k=>`<input style="grid-row:${k+2};grid-column:${i+2}" id="${m.mid}_${2*i+k}" data-di="${2*i+k}" ${lock||off?'disabled':''} inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" class="${r.sets[i]?.ok&&(k?r.sets[i].y>r.sets[i].x:r.sets[i].x>r.sets[i].y)?'w1':''}" aria-label="${esc(btag(sd[k])||who(sd[k]))}, ${n>1?'game '+(i+1):'score'}" ${off?'placeholder="–"':''} value="${off?'':s[2*i+k]??''}">`).join('')}).join('')}</div>
+  <div class="bmsg" role="status">${r.bad?`<p class="warn" style="padding:0">${m.g.c?'A game ends at 15, needs a 2-point lead after 14 all, and is capped at 21.':'A game ends at 25.'} Check the score.</p>`:''}${r.skip3?'<p class="mute" style="padding:0">Won in 2 games, so there’s no game 3.</p>':''}</div>
+  ${lock?'<p class="warn">Opens when both players are known.</p>':`<div class="ft">${r.done&&!r.live?'':`<button class="go" data-dfin>Final score</button>`}${!K?`<select data-win aria-label="Winner without scores"><option value="">By score</option>${[1,2].map(k=>`<option value="${k}" ${d.win==k?'selected':''}>${esc(btag(sd[k-1])||who(sd[k-1]))} advances</option>`).join('')}</select>`:''}<button data-clear>Clear</button></div>`}</article>`}
 function dcommit(x){const mid=x.closest('[data-m]')?.dataset.m;if(!mid)return;const n=parseInt(x.value,10),v=Number.isNaN(n)?null:n,k=+x.dataset.di,d={...(scores[mid]||{})},s=Array.from({length:6},(_,i)=>d.s?.[i]??null);
-  if(s[k]===v)return;s[k]=v;delete d.win;d.s=s;saveScore(mid,d,'Saved')}
+  if(s[k]===v)return;s[k]=v;delete d.win;delete d.fin;d.s=s;saveScore(mid,d,'Saved')}
+function dfinal(mid){const m=bdM(mid);if(!m)return;const d={...(scores[mid]||{})},r=bdResult(m.g,d,m.sd,0);
+  if(!r.win)return toast(r.bad?'Check the score: it doesn’t follow the scoring rules.':'Enter the score first.');
+  const c=C.where[mid];d.fin=true;saveScore(mid,d,()=>{if(!c||!org())return'Final score saved.';const s=sugFor(c,onDeck());return`Final. ${C.t.courts[+c.slice(1)-1]?.name||'Court'} is free${s?`. Next: ${dshort(s.k)} ${s.g.id}, ${btag(s.sd[0])} vs ${btag(s.sd[1])}`:''}.`})}
 let DR=null,DRT=null;
-const drOf=k=>{if(DRT!=tid){DR=JSON.parse(JSON.stringify(C.t.dr||{}));DRT=tid}return DR[k]||=[]};
+const drOf=k=>{if(DRT!=tid){DR=JSON.parse(JSON.stringify(PRIV[tid]?.dr||C.t.dr||{}));DRT=tid;setDirty=false}return DR[k]||=[]};
 const BDL={schedule:'Courts',bracket:'Draws',pools:'Results'};
+// one line for each entry of the school being followed
+function folLine(k){if(!team)return'';const D=C.D[k],ids=D.T0.g.map(g=>g.id),E=new Map();ids.forEach(id=>D.side[id].forEach(x=>{if(x.n&&x.s==team)E.set(x.c||x.n,x)}));
+  if(!E.size)return`<p class="mute fol">${esc(team)} has no entries in ${esc(dname(k))}.</p>`;
+  const li=[...E.values()].sort((a,b)=>(a.c||'').localeCompare(b.c||'')).map(x=>{const id0=x.c||x.n,has=id=>D.side[id].some(y=>(y.c||y.n)==id0&&y.s==x.s);
+    const nx=ids.find(id=>has(id)&&!D.R[id].bye&&!D.R[id].done),opp=id=>{const o=D.side[id].find(y=>!((y.c||y.n)==id0&&y.s==x.s));return o?(o.n?btag(o)||o.n:o.txt.replace(/^(Winner|Loser) of/,(w)=>'the '+w.toLowerCase())):''};
+    let st;if(nx){const mid=k+'-'+nx,c=C.where[mid];st=c?`<b class="oc">ON ${esc((C.t.courts[+c.slice(1)-1]?.name||'Court').toUpperCase())}</b> - ${nx} ${esc(rname(k,nx))} vs ${esc(opp(nx))}`:`Next match is ${nx} ${esc(rname(k,nx))} against ${esc(opp(nx))}`}
+    else{const pi=D.places.findIndex(p=>p&&(p.c||p.n)==id0&&p.s==x.s),last=[...ids].reverse().find(id=>has(id)&&D.R[id].done&&!D.R[id].bye);
+      st=pi>=0?`Finished ${bord(pi+1)}`:last&&D.side[last][D.R[last].win-1]&&(D.side[last][D.R[last].win-1].c||D.side[last][D.R[last].win-1].n)!=id0?`Eliminated after ${last} loss`:'Waiting for the draw'}
+    return`<li>${esc(x.n)} - <b>${esc(x.c||x.s)}</b> - ${st}</li>`}).join('');
+  return`<ul class="fol">${li}</ul>`}
+function bdLines(){document.querySelectorAll('.bdbr').forEach(b=>{const sv=b.querySelector('svg.lnk');if(!sv)return;const R0=b.getBoundingClientRect(),P={};b.querySelectorAll('article[data-g]').forEach(a=>{const r=a.getBoundingClientRect();P[a.dataset.g]={x1:r.left-R0.left,x2:r.right-R0.left,y:r.top-R0.top+r.height/2}});
+  const T0=C?.D?.[DV]?.T0;if(!T0)return;let d='';T0.g.forEach(g=>[g.A,g.B].forEach(x=>{if(x[0]!='w')return;const a=P[x.slice(1)],z=P[g.id];if(!a||!z||z.x1<=a.x2)return;const mx=(a.x2+z.x1)/2;d+=`M${a.x2} ${a.y}H${mx}V${z.y}H${z.x1}`}));
+  sv.setAttribute('width',b.scrollWidth);sv.setAttribute('height',b.scrollHeight);sv.innerHTML=`<path d="${d}"/>`})}
+window.addEventListener('resize',()=>{if(C?.bd&&tab=='bracket')bdLines()});
 const BDV={
 schedule(){const mineL=team?C.M.filter(m=>m.sd.some(x=>x.s==team)&&!m.r.done&&m.ready):[];
-  return`${team?`<section class="mine"><div><h2>${esc(team)}</h2><p class="next">${mineL.length?mineL.length+' match'+(mineL.length>1?'es':'')+' ready or on court':'No matches waiting right now.'}</p></div>${grid(mineL.map(m=>bdCard(m)))}</section>`:''}<h2>Courts</h2><p class="mute" style="margin:4px 0 12px">Matches are called to the next free court.</p>${courtBoard(org())}`},
+  return`${team?`<section class="mine"><div><h2>${esc(team)}</h2><p class="next">${mineL.length?mineL.length+' match'+(mineL.length>1?'es':'')+' ready or on court':'No matches waiting right now.'}</p></div>${grid(mineL.map(m=>bdCard(m)))}</section>`:''}<h2>Courts</h2><p class="mute" style="margin:4px 0 12px">Matches are called to the next free court.${org()?' Enter scores right on the court, then press Final score.':''}</p>${courtBoard(org(),org())}`},
 bracket(){if(!C.D[DV])DV=bdDivs(C.t)[0];const D=C.D[DV],M=Object.fromEntries(C.M.map(m=>[m.mid,m]));
-  const cardOf=id=>{const m=M[DV+'-'+id];if(m)return bdCard(m);const sd=D.side[id];return`<article class="m byec"><header><span>${id}</span><span>Bye</span></header>${sd.map(x=>`<div class="side"><div>${sideHtml(x)}</div><div></div></div>`).join('')}</article>`};
-  return`<h2>${esc(dname(DV))}</h2>${divChips()}${!(C.t.dr?.[DV]||[]).some(Boolean)?'<p class="mute" style="margin-top:12px">The draw for this division isn’t posted yet.</p>':''}${D.T0.rounds.map(([h,cols])=>`<section class="bk"><h2>${h}</h2><div class="scroll"><div class="bbr">${cols.map(([l,ids])=>`<div class="bc"><h3>${l}</h3>${ids.split(' ').map(cardOf).join('')}</div>`).join('')}</div></div></section>`).join('')}`},
+  const cardOf=id=>{const m=M[DV+'-'+id];if(m)return bdCard(m,null,1);const sd=D.side[id];return`<article class="m byec ${dvc(DV)}" data-g="${id}"><header><span>${id}</span><span>Bye</span></header>${sd.map(x=>`<div class="side"><div>${sideHtml(x)}</div><div></div></div>`).join('')}</article>`};
+  return`<h2>${esc(dname(DV))}</h2>${divChips()}${team?`<section class="folbox"><h3>${esc(team)}</h3>${folLine(DV)}<p class="mute legend"><i class="f-on"></i>On court <i class="f-win"></i>Won <i class="f-loss"></i>Lost <i class="f-out"></i>Knocked out</p></section>`:''}${!(C.t.dr?.[DV]||[]).some(Boolean)?'<p class="mute" style="margin-top:12px">The draw for this division isn’t posted yet.</p>':''}${D.T0.rounds.map(([h,cols])=>`<section class="bk"><h2>${h}</h2><div class="scroll"><div class="bbr bdbr"><svg class="lnk" aria-hidden="true"></svg>${cols.map(([l,ids])=>`<div class="bc"><h3>${l}</h3>${ids.split(' ').map(cardOf).join('')}</div>`).join('')}</div></div></section>`).join('')}`},
 pools(){const q=bdKind(C.t)=='reg'?8:bdKind(C.t)=='fin'?4:2;
-  return`<div class="cols"><section><h2>Places</h2>${divChips()}${(()=>{const p=C.D[DV]?.places||[];return`<table style="margin-top:10px">${p.map((o,i)=>`<tr class="${o?.s&&o.s==team?'me':''}${i==(DV[2]=='o'&&bdKind(C.t)=='fin'?2:q)?' brk':''}"><td class="rk">${i+1}</td><td class="l">${o?`<b>${esc(o.n)}</b><small>${esc(o.s)}</small>`:'<span class="mute">Not decided yet</span>'}</td><td>${PTS[i]?PTS[i]+' pts':''}</td></tr>`).join('')}</table><p class="mute" style="margin-top:8px">The line shows who moves on.</p>`})()}</section><section><h2>School points</h2>${leaderboard()}</section></div>`},
+  return`<div class="cols"><section><h2>Places</h2>${divChips()}${(()=>{const p=C.D[DV]?.places||[];return`<table style="margin-top:10px">${p.map((o,i)=>`<tr class="${o?.s&&o.s==team?'me':''}${i==(DV[2]=='o'&&bdKind(C.t)=='fin'?2:q)?' brk':''}"><td class="rk">${i+1}</td><td class="l">${o?`<b>${esc(o.n)}</b><small><span class="code">${esc(o.c||'')}</span> ${esc(o.s)}</small>`:'<span class="mute">Not decided yet</span>'}</td><td>${PTS[i]?PTS[i]+' pts':''}</td></tr>`).join('')}</table><p class="mute" style="margin-top:8px">The line shows who moves on.</p>`})()}</section><section><h2>School points</h2>${leaderboard()}</section></div>`},
 info(){return BV.info.call(this).replace(/<section><h2>How the day works<\/h2>[\s\S]*?<\/ul>/,`<section><h2>How the day works</h2><ul class="inf"><li><b>Championship side</b><br>Best 2 of 3 games to 15. A 2-point lead is needed after 14 all, capped at 21.</li><li><b>All other matches</b><br>1 game to 25, capped at 25.</li><li><b>Courts</b><br>Matches are called to the next free court. Check the Courts tab.</li></ul>`)},
 scores(){const K=keeper(),on=C.t.on||{},cs=C.t.courts;if(gym>=cs.length)gym=0;
-  const mine=gym>=0?[['c'+(gym+1),on['c'+(gym+1)]]]:Object.entries(on).filter(([,m])=>m).sort((a,b)=>+a[0].slice(1)-+b[0].slice(1));
-  const all=C.M.filter(m=>m.ready||m.r.any);
+  const all=C.M.filter(m=>m.ready||m.r.any);const c0='c'+(gym+1),m0=gym>=0&&on[c0]&&bdM(on[c0]);
   return`<div class="desk"><div class="bar"><h2>Enter scores</h2><label class="gy">Court <select id="pickGym">${K?'':'<option value="-1">All courts</option>'}${cs.map((c,i)=>`<option value="${i}" ${i==gym?'selected':''}>${esc(c.name)}</option>`).join('')}</select></label></div>
   ${K?'':`<form class="bar" id="nform"><input id="nin" maxlength="160" aria-label="Announcement" placeholder="Announcement for everyone" value="${esc(C.t.notice)}"><button>Post</button></form>`}
-  <div class="${gym<0?'grid':'one'}">${mine.map(([c,mid])=>{const m=mid&&bdM(mid);return m?bdEntry(m,c):`<p class="mute">${esc(cs[+c.slice(1)-1]?.name)}: waiting for the next match.</p>`}).join('')||'<p class="mute">No matches are on court.</p>'}</div>
-  ${K?'':`<h3 style="margin:22px 0 8px">Fix any match</h3><label class="gy">Match <select id="fixm"><option value="">Choose a match</option>${all.map(m=>`<option value="${m.mid}" ${m.mid==fixM?'selected':''}>${dshort(m.k)} ${m.g.id}: ${esc(who(m.sd[0]))} v ${esc(who(m.sd[1]))}${m.r.done?' (final)':''}</option>`).join('')}</select></label><div class="one" style="margin-top:12px">${fixM&&bdM(fixM)?bdEntry(bdM(fixM)):''}</div>`}</div>`},
+  ${gym<0?courtBoard(!K,1):`<div class="one">${m0&&!m0.r.done?bdEntry(m0,c0):`<p class="mute">${esc(cs[gym]?.name)}: waiting for the next match.</p>`}</div>`}
+  ${K?'':`<h3 style="margin:22px 0 8px">Fix any match</h3><label class="gy">Match <select id="fixm"><option value="">Choose a match</option>${all.map(m=>`<option value="${m.mid}" ${m.mid==fixM?'selected':''}>${dshort(m.k)} ${m.g.id}: ${esc(btag(m.sd[0])||who(m.sd[0]))} v ${esc(btag(m.sd[1])||who(m.sd[1]))}${m.r.done?' (final)':''}</option>`).join('')}</select></label><div class="one" style="margin-top:12px">${fixM&&bdM(fixM)?bdEntry(bdM(fixM)):''}</div>`}</div>`},
 setup(){const t0=C.t;let h;C.t={...t0,teams:{},times:[]};try{h=V.setup()}finally{C.t=t0}const t=C.t,kind=bdKind(t);if(!C.D[DV])DV=bdDivs(t)[0];
-  const src=kind=='reg'?`<div class="bar" style="margin:10px 0 0"><button type="button" data-build>Build draws from coach entries</button><span class="mute">Uses the school order below: the first school gets A1 and A2, the next B1 and B2, and so on.</span></div><label style="max-width:520px">School order, strongest first, one per line<textarea name="schools" rows="8">${esc((t.schools||[]).join('\n'))}</textarea></label>`
+  const src=kind=='reg'?`<div class="bar" style="margin:10px 0 0"><button type="button" data-build>Build draws from coach entries</button><span class="mute">Each division gets its own random school order. A school’s Seed 1 and Seed 2 always land in opposite halves. Press again to reshuffle.</span></div><label style="max-width:520px">School codes, one school per line (School | Code)<textarea name="codes" rows="8">${esc(Object.entries(t.codes||{}).map(([s,c])=>s+' | '+c).join('\n'))}</textarea></label>`
     :`<div class="bar" style="margin:10px 0 0"><button type="button" data-pullq>Fill from ${kind=='fin'?'regional results and Open entries':'Halton Finals results'}</button><span class="mute">${kind=='fin'?'A1 is 1st at '+esc(T[t.from?.[0]]?.name||'the first regional')+', B1 is 1st at '+esc(T[t.from?.[1]]?.name||'the second regional')+'. Open draws use coach Open entries in sign-up order.':'Halton qualifiers go into Seeds 2, 4, 8 and 6. Add the other leagues’ entries yourself.'}</span></div>`;
-  const draws=`<section><h3>Draws</h3><p class="mute">Each line is “First Last | School”. For doubles: “First Last / First Last | School”. Leave a line empty for a bye.</p>${src}<div id="drw">${drawGrid()}</div>
+  const draws=`<section><h3>Draws</h3><p class="mute">Each line is “First Last | School | Code”, like “Joe Smith | Nelson | NEL1”. For doubles: “First Last / First Last | School | Code”. Leave a line empty for a bye. Fans see first names and codes only.</p>${src}<div id="drw">${drawGrid()}</div>
     <label class="ck" style="margin-top:12px"><input type="checkbox" name="lock" ${t.lock?'checked':''}><span>Lock coach entries (coaches can’t change names)</span></label></section>`;
   return h.replace(/<section><h3>Teams<\/h3>[\s\S]*?<\/section>/,draws).replace(/<section><h3>Start times<\/h3>[\s\S]*?<\/section>/,'').replace('<h3>Gyms</h3><p class="mute">Add where each gym is, so visiting teams can find it.</p>','<h3>Courts</h3>').replace(/Gym name/g,'Court name')}};
 let fixM='';
@@ -3089,23 +3143,30 @@ function badForm(i,x){const t=T[i],B=x.info?.bad||{},lk=t.lock||Date.now()>=cutO
   return`<form class="pinf wide badf" data-t="${esc(i)}"><p class="mute">${lk?'Entries are locked. Contact the organizer for changes.':'Up to 2 entries per division. Seed 1 is your stronger entry. First and last names, please.'}</p>${lv.map(l=>`<fieldset><legend>${l=='h'?'High School entries':'Open entries'}</legend>${D5.map(([k,nmm])=>`<div class="bde"><b>${nmm}</b>${[1,2].map(sn=>`<div class="bdr"><span class="mute">Seed ${sn}</span>${(dbl(k)?['a','b']:['a']).map(p=>`<input name="${k}${l}${sn}${p}" maxlength="60" ${lk?'disabled':''} placeholder="${dbl(k)?(k=='xd'?(p=='a'?'Girl: ':'Boy: '):'Player '+(p=='a'?1:2)+': '):''}First Last" value="${esc(B[k+l+sn+p])}">`).join('')}</div>`).join('')}</div>`).join('')}</fieldset>`).join('')}${lk?'':`<p class="mute">Leave a box empty if you have no entry there.${t.date?` You can edit until ${lastDay(t)}.`:''}</p><button class="go">Confirm entries</button>`}</form>`}
 function entryName(B,k,sn){const a=(B[k+sn+'a']||'').trim(),b=(B[k+sn+'b']||'').trim();return dbl(k)?(a&&b?a+' / '+b:''):a}
 
-async function buildReg(){try{const[e0,p0]=await Promise.all([HUB.allEntries(),HUB.cpins()]);ENT=e0;CP=p0}catch{return toast('Couldn’t load sign-ups. Check the connection.')}const ta=$('#sform [name=schools]'),L=regList().filter(r=>r.adm?.s=='in');
-  if(!ta.value.trim())ta.value=L.map(r=>r.school).join('\n');const order=ta.value.split('\n').map(x=>x.trim()).filter(Boolean);
-  if(order.length>10)toast('Only the first 10 schools fit the regional draw.');const lab=BDT.reg.lab;let n=0;
+function bdSaveDr(){const full=DRT==tid&&DR?DR:(PRIV[tid]?.dr||C.t.dr||{});if(DRT==tid&&DR){put('priv/'+tid,{dr:full}).catch(()=>{});PRIV[tid]={dr:JSON.parse(JSON.stringify(full))};setDirty=false}
+  return Object.fromEntries(Object.entries(full).map(([k,a])=>[k,(a||[]).map(pubSlot)]))}
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const codesFrom=v=>Object.fromEntries(String(v||'').split('\n').map(l=>l.split('|').map(x=>x.trim())).filter(x=>x[0]).map(([s,c])=>[s,(c||defCode(s)).toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5)||defCode(s)]));
+async function buildReg(){try{const[e0,p0]=await Promise.all([HUB.allEntries(),HUB.cpins()]);ENT=e0;CP=p0}catch{return toast('Couldn’t load sign-ups. Check the connection.')}const ta=$('#sform [name=codes]'),L=regList().filter(r=>r.adm?.s=='in');
+  const have=codesFrom(ta.value);L.forEach(r=>{if(!have[r.school]){let c=defCode(r.school);const used=new Set(Object.values(have));for(let i=0;used.has(c)&&i<26;i++)c=defCode(r.school).slice(0,2)+'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[i];have[r.school]=c}});ta.value=Object.entries(have).map(([s,c])=>s+' | '+c).join('\n');
+  const lab=BDT.reg.lab;let n=0,over=0;
   for(const[k]of D5){const S=drOf(k+'h');S.length=0;for(let i=0;i<20;i++)S.push('');
-    order.slice(0,10).forEach((sch,i)=>{const r=L.find(x=>x.school==sch),B=r?.info?.bad||{};[1,2].forEach(sn=>{const nmv=entryName(B,k+'h',sn);if(nmv){S[lab.indexOf('ABCDEFGHIJ'[i]+sn)]=nmv+'|'+sch;n++}})})}
-  $('#drw').innerHTML=drawGrid();toast(n?`Placed ${n} entries. Check the draws, then save.`:'No coach entries found yet for confirmed schools.')}
+    const sch=shuffle(Object.keys(have).filter(s=>{const B=L.find(x=>x.school==s)?.info?.bad||{};return[1,2].some(sn=>entryName(B,k+'h',sn))}));if(sch.length>10)over=1;
+    sch.slice(0,10).forEach((s,i)=>{const B=L.find(x=>x.school==s)?.info?.bad||{};[1,2].forEach(sn=>{const nmv=entryName(B,k+'h',sn);if(nmv){S[lab.indexOf('ABCDEFGHIJ'[i]+sn)]=nmv+'|'+s+'|'+have[s]+sn;n++}})})}
+  setDirty=true;$('#drw').innerHTML=drawGrid();toast(over?'Only 10 schools fit a regional draw. Check the draws.':n?`Placed ${n} entries in a new random order. Check the draws, then save.`:'No coach entries found yet for confirmed schools.')}
 // Open draws: Seed 1 entries take the top seeds, then each Seed 2 entry takes the best seed left in the other half from its school's Seed 1
 function openSeed(O){const top=[0,7,4,3],out=Array(8).fill(''),first=[],second=[],seen={};O.forEach(v=>{const s=v.split('|')[1];(seen[s]?second:first).push(v);seen[s]=1});
   first.slice(0,8).forEach((v,i)=>out[i]=v);for(const v of second){const s=v.split('|')[1],at=out.findIndex(x=>x&&x.split('|')[1]==s),half=top.includes(at),i=[...Array(8).keys()].find(j=>!out[j]&&top.includes(j)!=half)??out.findIndex(x=>!x);if(i>=0&&i<8)out[i]=v}return out}
+const slotOf=o=>o?[o.n,o.s,o.c].join('|'):'';
 async function pullQ(){const t=C.t,kind=bdKind(t);try{if(kind=='fin'){const[e0,p0]=await Promise.all([HUB.allEntries(),HUB.cpins()]);ENT=e0;CP=p0}
   const sc=async id=>{const v=await HUB.raw('pub/scores/'+id)||{};return Object.fromEntries(Object.entries(v).map(([k,d])=>[k,{...d,s:typeof d.s=='string'?d.s.split(',').map(x=>x===''?null:+x):d.s}]))};
-  if(kind=='fin'){const R=await Promise.all((t.from||[]).map(async id=>T[id]?{t:T[id],sc:await sc(id)}:null));
-    for(const[k]of D5){const S=drOf(k+'h');BDT.fin.lab.forEach((l,i)=>{const r=R['AB'.indexOf(l[0])];const o=r&&placesOf(r.t,k+'h',r.sc)[+l.slice(1)-1];S[i]=o?o.n+'|'+o.s:''});
-      if(ENT){const O=[];for(const id of t.from||[])regList(id).filter(r=>r.adm?.s=='in').forEach(r=>[1,2].forEach(sn=>{const v=entryName(r.info?.bad||{},k+'o',sn);if(v)O.push(v+'|'+r.school)}));const S2=drOf(k+'o');openSeed(O).forEach((v,i)=>S2[i]=v);if(O.length>8)toast(`More than 8 ${dname(k+'o')} entries. Only 8 fit.`)}}}
-  else{const f=T[t.from];if(!f)return toast('This tournament isn’t linked to a Halton Finals.');const s0=await sc(t.from);
-    for(const[k]of D5){const ph=placesOf(f,k+'h',s0),po=placesOf(f,k+'o',s0),H=drOf(k+'h'),O=drOf(k+'o');[1,3,7,5].forEach((p,i)=>{if(ph[i])H[p]=ph[i].n+'|'+ph[i].s});[1,3].forEach((p,i)=>{if(po[i])O[p]=po[i].n+'|'+po[i].s})}}
-  $('#drw').innerHTML=drawGrid();toast('Filled. Check the draws, then save.')}catch(e){toast('Couldn’t load results. Check the connection and try again.')}}
+  const pv=async id=>(await HUB.raw('priv/'+id).catch(()=>null))?.dr||{};
+  if(kind=='fin'){const R=await Promise.all((t.from||[]).map(async id=>T[id]?{t:T[id],sc:await sc(id),pv:await pv(id)}:null));
+    for(const[k]of D5){const S=drOf(k+'h');BDT.fin.lab.forEach((l,i)=>{const r=R['AB'.indexOf(l[0])];const o=r&&placesOf(r.t,k+'h',r.sc,r.pv[k+'h']?.some(Boolean)?r.pv[k+'h']:null)[+l.slice(1)-1];S[i]=slotOf(o)});
+      if(ENT){const O=[];for(const id of t.from||[])regList(id).filter(r=>r.adm?.s=='in').forEach(r=>[1,2].forEach(sn=>{const v=entryName(r.info?.bad||{},k+'o',sn);if(v)O.push(v+'|'+r.school+'|'+codeOf(r.school,T[id])+sn)}));const S2=drOf(k+'o');openSeed(O).forEach((v,i)=>S2[i]=v);if(O.length>8)toast(`More than 8 ${dname(k+'o')} entries. Only 8 fit.`)}}}
+  else{const f=T[t.from];if(!f)return toast('This tournament isn’t linked to a Halton Finals.');const s0=await sc(t.from),p0=await pv(t.from),sl=k=>p0[k]?.some(Boolean)?p0[k]:null;
+    for(const[k]of D5){const ph=placesOf(f,k+'h',s0,sl(k+'h')),po=placesOf(f,k+'o',s0,sl(k+'o')),H=drOf(k+'h'),O=drOf(k+'o');[1,3,7,5].forEach((p,i)=>{if(ph[i])H[p]=slotOf(ph[i])});[1,3].forEach((p,i)=>{if(po[i])O[p]=slotOf(po[i])})}}
+  setDirty=true;$('#drw').innerHTML=drawGrid();toast('Filled. Check the draws, then save.')}catch(e){toast('Couldn’t load results. Check the connection and try again.')}}
 function makeSeason(fee){const g=id=>$('#'+id)?.value?.trim()||'',now=Date.now().toString(36),ids=['r1','r2','fn','gh'].map(x=>'t'+now+x);
   const base={sport:'Badminton',division:'Senior',courts:Array.from({length:10},(_,i)=>({name:'Court '+(i+1),where:''})),times:[],info:'Rules: Badminton Canada rules.\nChampionship side: Best 2 of 3 games to 15, capped at 21.\nOther matches: 1 game to 25, capped at 25.',coach:T[tid]?.coach||null,notice:'',fee,on:{}};
   const L=[{...base,format:'bad-reg',name:g('bsr1n')||'Regional 1',date:g('bsr1d')||today(),reg:true,next:ids[2]},{...base,format:'bad-reg',name:g('bsr2n')||'Regional 2',date:g('bsr2d')||today(),reg:true,next:ids[2]},
@@ -3198,6 +3259,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(D.dv){DV=D.dv;if(tab=='setup'&&$('#drw'))$('#drw').innerHTML=drawGrid();else render(1)}
   else if(D.call){const m=$(`[data-pick="${D.call}"]`)?.value;if(m)saveT({on:{...(C.t.on||{}),[D.call]:m}},'Called to '+(C.t.courts[+D.call.slice(1)-1]?.name||D.call))}
   else if(D.free){const o={...(C.t.on||{})};delete o[D.free];saveT({on:o},'Court cleared')}
+  else if('dfin'in D){const f=document.activeElement;if(f?.dataset?.di){dcommit(f);f.blur()}const m0=b.closest('[data-m]')?.dataset.m;setTimeout(()=>dfinal(m0),60)}
   else if('ddone'in D){const f=document.activeElement;if(f?.dataset?.di){dcommit(f);f.blur()}setTimeout(()=>{const m=bdM(mid);toast(!m?.r.any?'Enter a score first.':m.r.bad?'Check the score: it doesn’t follow the scoring rules.':m.r.live?'Saved. Turn off On now when the match ends.':m.r.done?'Saved. This match is final.':'Saved, but there’s no winner yet.')},50)}
   else if('build'in D)buildReg();
   else if('jfill'in D)jbFill();
@@ -3249,8 +3311,8 @@ function commit(x){clearTimeout(typing);const mid=x.closest('[data-m]')?.dataset
 document.addEventListener('input',e=>{const x=e.target;if(!x.dataset?.i||!x.closest('[data-m]'))return;const c=x.value.replace(/\D/g,'').slice(0,2);if(c!=x.value)x.value=c;clearTimeout(typing);
   if(c.length==2){commit(x);render();const a=[...x.closest('.ent').querySelectorAll('input')],n=a[a.indexOf(x)+1];n&&n.value===''&&!n.disabled?n.focus():x.blur()}
   else typing=setTimeout(()=>commit(x),900)});
-document.addEventListener('input',e=>{const x=e.target;if(x.dataset?.slot!=null&&x.closest('#sform'))drOf(DV)[+x.dataset.slot]=x.value.trim()});
-document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.dataset?.ji){e.preventDefault();jcommit(e.target);const a=[...e.target.closest('.jt').querySelectorAll('input')],n=a[a.indexOf(e.target)+1];n?n.focus():e.target.blur();return}if(e.key=='Enter'&&e.target.dataset?.di){e.preventDefault();dcommit(e.target);const a=[...e.target.closest('.ent').querySelectorAll('input')],n=a[a.indexOf(e.target)+1];n?n.focus():e.target.blur();return}if(e.key=='Enter'&&e.target.dataset?.bi){e.preventDefault();bcommit(e.target);const a=[...document.querySelectorAll('.desk .ent input')],n=a[a.indexOf(e.target)+1];n?n.focus():e.target.blur();return}if(e.key=='Enter'&&e.target.dataset?.i){e.preventDefault();const a=[...document.querySelectorAll('.desk .ent input')],n=a[a.indexOf(e.target)+1];n?n.focus():e.target.blur()}});
+document.addEventListener('input',e=>{const x=e.target;if(x.dataset?.slot!=null&&x.closest('#sform')){drOf(DV)[+x.dataset.slot]=x.value.trim();setDirty=true}});
+document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.dataset?.ji){e.preventDefault();jcommit(e.target);const a=[...e.target.closest('.jt').querySelectorAll('input')],n=a[a.indexOf(e.target)+1];n?n.focus():e.target.blur();return}if(e.key=='Enter'&&e.target.dataset?.di){e.preventDefault();dcommit(e.target);const a=[...e.target.closest('.ent,.ent2').querySelectorAll('input:not([disabled])')],n=a[a.indexOf(e.target)+1];n?n.focus():e.target.blur();return}if(e.key=='Enter'&&e.target.dataset?.bi){e.preventDefault();bcommit(e.target);const a=[...document.querySelectorAll('.desk .ent input')],n=a[a.indexOf(e.target)+1];n?n.focus():e.target.blur();return}if(e.key=='Enter'&&e.target.dataset?.i){e.preventDefault();const a=[...document.querySelectorAll('.desk .ent input')],n=a[a.indexOf(e.target)+1];n?n.focus():e.target.blur()}});
 document.addEventListener('focusout',e=>{if(e.target.dataset?.i)setTimeout(()=>{if(!down)showChecks()})});
 document.addEventListener('focusin',e=>{if(e.target.dataset?.i)e.target.select()});
 document.addEventListener('submit',e=>{e.preventDefault();
@@ -3281,7 +3343,7 @@ document.addEventListener('submit',e=>{e.preventDefault();
   if(e.target.id=='pform'){const g=+$('#pgym').value;$('#serr').textContent='Checking…';HUB.pin(tid,$('#ppin').value.trim()).then(()=>{gym=g;ls.set('hc-gym',g);deskSlot=null;go('scores')},x=>{const e=$('#serr');if(e)e.textContent=x.msg||'Couldn’t check the PIN. Check the connection and try again.'+(x.code?' ('+x.code+')':'')})}
   if(e.target.id=='oform'){const x=$('#oerr');x.textContent='Signing in…';HUB.password($('#oem').value.trim(),$('#opw').value).then(()=>go('home'),e=>{const y=$('#oerr');if(y)y.textContent=authMsg(e)})}
   if(e.target.id=='sform'){const np=$('#pinin')?.value;if(HUB&&np!=HUB.getPin(tid))HUB.setPin(tid,np).catch(()=>toast('The new PIN was not saved. Try again.'));const v=Object.fromEntries(new FormData(e.target));const i=Object.keys(v);if($('#csel')?.value=='pin'&&!coachForm()){toast('Tap the map to show where the coaches room is.');return}
-    saveT({coach:$('#csel')?coachForm():C.t.coach||null,fee:v.fee===''?'':Math.max(0,Math.round(+v.fee)),sport:v.sport,...(HUB?{reg:!!v.reg}:{}),info:v.info.trim(),name:v.name.trim(),division:v.division.trim(),date:v.date,...(C.jb?{jt:{a:(v.jta||'').split('\n').map(x=>x.trim()).filter(Boolean),b:(v.jtb||'').split('\n').map(x=>x.trim()).filter(Boolean)},lock:!!v.lock}:C.bd?{cut:cutOf({date:v.date}),dr:DRT==tid&&DR?DR:(C.t.dr||{}),lock:!!v.lock,...(v.schools!=null?{schools:v.schools.split('\n').map(x=>x.trim()).filter(Boolean)}:{})}:C.bb?{bteams:Array.from({length:12},(_,i)=>(v['b'+(i+1)]||'').trim())}:{teams:Object.fromEntries(LET.map(p=>[p,ids(p).map(i=>v[i].trim())]))}),courts:C.t.courts.map((_,i)=>({name:v['c'+i].trim(),where:v['w'+i].trim()})),times:C.t.times.map((_,i)=>v['t'+i])},'Setup saved')}});
+    saveT({coach:$('#csel')?coachForm():C.t.coach||null,fee:v.fee===''?'':Math.max(0,Math.round(+v.fee)),sport:v.sport,...(HUB?{reg:!!v.reg}:{}),info:v.info.trim(),name:v.name.trim(),division:v.division.trim(),date:v.date,...(C.jb?{jt:{a:(v.jta||'').split('\n').map(x=>x.trim()).filter(Boolean),b:(v.jtb||'').split('\n').map(x=>x.trim()).filter(Boolean)},lock:!!v.lock}:C.bd?{cut:cutOf({date:v.date}),dr:bdSaveDr(),lock:!!v.lock,...(v.codes!=null?{codes:codesFrom(v.codes)}:{})}:C.bb?{bteams:Array.from({length:12},(_,i)=>(v['b'+(i+1)]||'').trim())}:{teams:Object.fromEntries(LET.map(p=>[p,ids(p).map(i=>v[i].trim())]))}),courts:C.t.courts.map((_,i)=>({name:v['c'+i].trim(),where:v['w'+i].trim()})),times:C.t.times.map((_,i)=>v['t'+i])},'Setup saved')}});
 document.addEventListener('paste',e=>{const n=e.target.name;if(/^b\d+$/.test(n||'')){const tx=e.clipboardData.getData('text').replace(/\r/g,'').replace(/\n$/,'');if(!/\n/.test(tx))return;e.preventDefault();tx.split('\n').forEach((v,i)=>{const el=$(`#sform [name="b${+n.slice(1)+i}"]`);if(el)el.value=v.split('\t')[0].trim()});return}if(!/^[A-H][1-6]$/.test(n||''))return;const tx=e.clipboardData.getData('text').replace(/\r/g,'').replace(/\n$/,'');if(!/[\t\n]/.test(tx))return;e.preventDefault();
   tx.split('\n').filter(r=>!/^\s*pool/i.test(r)).forEach((r,i)=>r.split('\t').forEach((v,j)=>{const el=$(`#sform [name="${LET[LET.indexOf(n[0])+j]}${+n[1]+i}"]`);if(el)el.value=v.trim()}))});
 // hold redraws while a finger or mouse is down, so a tap never lands on a button that was just replaced
