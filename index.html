@@ -20,6 +20,10 @@ button{cursor:pointer;font-weight:600}button.go{background:var(--fill);border-co
 [hidden]{display:none!important}
 .scroll{overflow-x:auto}.mute{color:var(--mute)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.dv-sum{--dv:#1565c0;--dvt:#fff}.chips button.dv-sum{border-left:5px solid var(--dv)}.chips button.dv-sum[aria-pressed=true]{background:var(--dv);color:var(--dvt);border-color:var(--dv)}
+.st{font-weight:700}.st-called{color:#b26a00}.st-play{color:var(--live,#c62828)}.cd{font:700 13px Barlow,sans-serif;background:#fff3cd;color:#7a4f00;border-radius:4px;padding:1px 6px;margin-left:6px;font-variant-numeric:tabular-nums}.cd.late{background:#c62828;color:#fff}.cdl{margin:4px 8px 0}
+.cin{display:grid;gap:4px;font-size:14px}.cin label{display:flex;gap:6px;align-items:center}.cin .fhint{display:none;color:#c62828}.cin .cd.late~.fhint{display:block}
+.sumh{margin:14px 0 6px;font-size:15px;text-transform:uppercase;letter-spacing:.04em}.sumg{margin-top:4px}.cmap .cnum{display:inline-grid;place-items:center;min-width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:15px}.cmap .ct{min-height:110px}
 </style></head><body>
 <style>
 .top{background:#0c0c0c;color:#fff}
@@ -2764,7 +2768,7 @@ const curSlot=()=>{const t=T[tid];if(t.date==today()&&!ALL.some(m=>C.R[m.id].any
 
 /* ---------- render ---------- */
 const TABS=[['home','Home'],['schedule','Schedule'],['pools','Pools'],['bracket','Playoff Brackets'],['map','Map'],['seeding','Seeding'],['ties','Tiebreakers'],['info','Info'],['coaches','Coaches'],['scores','Enter scores',1],['signups','Sign-ups',2],['setup','Setup',2]];
-const org=()=>admin&&!as, keeper=()=>as=='keeper'||(canWrite&&!admin&&!as), may=t=>(C?.bb&&['pools','seeding','ties'].includes(t[0]))||(C?.bd&&['seeding','ties'].includes(t[0]))||(C?.jb&&['bracket','seeding','ties'].includes(t[0]))||(t[0]=='seeding'&&!F.seeded)||(t[0]=='map'&&!MAP)||((t[0]=='coaches'||t[0]=='signups')&&!HUB)?false:!t[2]||org()||(t[2]==1&&keeper());
+const org=()=>admin&&!as, keeper=()=>as=='keeper'||(canWrite&&!admin&&!as), may=t=>(C?.bb&&['pools','seeding','ties'].includes(t[0]))||(C?.bd&&['seeding','ties'].includes(t[0]))||(C?.jb&&['bracket','seeding','ties'].includes(t[0]))||(t[0]=='seeding'&&!F.seeded)||(t[0]=='map'&&!MAP&&!C?.bd)||((t[0]=='coaches'||t[0]=='signups')&&!HUB)?false:!t[2]||org()||(t[2]==1&&keeper());
 let down=false,pend=false;
 const PRB='<b>Practice mode.</b> Only you can see this. Nothing is saved online, and closing this tab ends it. <button data-prleave>Leave practice</button>';
 function roles(){if(!HUB)return;const x=HUB.role(tid);canWrite=!!x;admin=x=='admin';if(canWrite&&!admin&&gym<0)gym=+(ls.get('hc-gym')??0)}
@@ -3064,12 +3068,22 @@ const bord=n=>n+(['th','st','nd','rd'][n%100>10&&n%100<14?0:n%10]||'th');
 const sideHtml=(x)=>`<b>${x.bye?'<span class="mute">Bye</span>':x.n?esc(x.n):`<span class="mute">${esc(x.txt)}</span>`}</b>${x.n&&btag(x)?`<small><span class="code">${esc(x.c||'')}</span>${x.c?' · ':''}${esc(x.s)}</small>`:''}`;
 const dvc=k=>'dvc dv-'+k.slice(0,2);
 const dtag=k=>`<b class="dtag dv-${k.slice(0,2)}">${dshort(k)}</b>`;
+// court status: Match Called (waiting for both players to check in, 10-minute clock), Match In Progress, Match Complete
+const CHECKIN=10,STL={called:'Match Called',play:'Match In Progress',done:'Match Complete'};
+const ciOf=mid=>String(C.t.ci?.[mid]||'00');
+function mstat(m){if(m.r.done)return'done';const c=C.where[m.mid];if(!c||C.t.on?.[c]!=m.mid)return'';return ciOf(m.mid)=='11'?'play':'called'}
+const calledAt=m=>{const c=C.where[m.mid];return c&&C.t.on?.[c]==m.mid&&C.t.onat?.[c]||0};
+const cdTxt=e=>{const s=Math.ceil((e-Date.now())/1000);return s>0?`Check in: ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`:'Check-in time is up'};
+const cdown=m=>{const a=calledAt(m);if(mstat(m)!='called'||!a)return'';const e=a+CHECKIN*60000;return`<span class="cd${Date.now()>=e?' late':''}" data-cd="${e}">${cdTxt(e)}</span>`};
+const stTag=m=>{const k=mstat(m);return k?`<span class="st st-${k}">${STL[k]}</span>`:''};
+setInterval(()=>{if(!C?.bd)return;document.querySelectorAll('[data-cd]').forEach(x=>{const e=+x.dataset.cd;x.textContent=cdTxt(e);x.classList.toggle('late',Date.now()>=e)});
+  if([...document.querySelectorAll('[data-exp]')].some(x=>Date.now()>+x.dataset.exp))render()},1000);
 function folCls(m){if(!team||!m.sd.some(x=>x.s==team))return'';const r=m.r;if(r.live||(!r.done&&C.where[m.mid]))return' f-on';if(!r.done)return'';const mine=m.sd[r.win-1]?.s==team;return mine?' f-win':C.OUT.has(m.mid)?' f-out':' f-loss'}
 function bdCard(m,court,path){const r=m.r,sd=m.sd,c=court||(!r.done&&C.where[m.mid]);
-  const st=r.live?'<span class="live">On court</span>':r.done?'<span>Final</span>':'';
+  const st=stTag(m),cd=cdown(m);
   const row=(x,k)=>{const w=r.done&&r.win==k;return`<div class="side${w?' win':''}${x.s&&x.s==team?' me':''}"><div>${sideHtml(x)}</div><div class="sc">${r.forced?(w?'<span class="tick">Advances</span>':''):r.sets.map(z=>z?`<i${z.ok&&(k==1?z.x>z.y:z.y>z.x)?' class="w1"':''}>${(k==1?z.x:z.y)??''}</i>`:'').join('')}</div></div>`};
   const N=path&&nextOf(C.D[m.k].T0,m.g.id),pth=N?`<p class="pth">${N.w?'Winner → '+N.w:N.wp?'Winner: '+bord(N.wp):''}${' · '}${N.l?'Loser → '+N.l:N.lp?'Loser: '+bord(N.lp):'Loser is out'}</p>`:'';
-  return`<article class="m ${dvc(m.k)}${folCls(m)}" data-g="${m.g.id}"><header><span>${c?esc(C.t.courts[+c.slice(1)-1]?.name||'Court '+c.slice(1))+' · ':''}${dshort(m.k)} · ${mround(m)} · ${m.g.id}</span>${st}</header>${row(sd[0],1)}${row(sd[1],2)}${pth}</article>`}
+  return`<article class="m ${dvc(m.k)}${folCls(m)}" data-g="${m.g.id}"><header><span>${c?esc(C.t.courts[+c.slice(1)-1]?.name||'Court '+c.slice(1))+' · ':''}${dshort(m.k)} · ${mround(m)} · ${m.g.id}</span>${st}</header>${cd?`<p class="cdl">${cd}</p>`:''}${row(sd[0],1)}${row(sd[1],2)}${pth}</article>`}
 const COURTPREF={c1:'gs',c2:'gs',c4:'bd',c5:'bd',c6:'gd',c7:'gd',c8:'bs',c9:'bs',c3:'xd',c10:'xd'};
 const onDeck=()=>{const busy=new Set(Object.entries(C.t.on||{}).filter(([,m])=>m&&bdM(m)&&!bdM(m).r.done).map(x=>x[1]));
   const order=Object.fromEntries(Object.keys(C.D).map(k=>[k,C.D[k].T0.g.map(g=>g.id)]));
@@ -3082,23 +3096,30 @@ const REST=10;
 const sugFor=(c,deck)=>{const ok=deck.filter(x=>!x.clash),pref=ok.filter(x=>x.just==null);return pref.find(x=>x.k.slice(0,2)==COURTPREF[c])||pref[0]||ok.find(x=>x.k.slice(0,2)==COURTPREF[c])||ok[0]||deck[0]};
 const vs=x=>`${esc(btag(x.sd[0])||who(x.sd[0]))} vs ${esc(btag(x.sd[1])||who(x.sd[1]))}`;
 const CPOS={c1:[1,1],c2:[1,2],c3:[1,3],c4:[2,1],c5:[2,2],c6:[3,1],c7:[3,2],c8:[4,1],c9:[4,2],c10:[4,3]};
+const ciBox=m=>{const v=ciOf(m.mid);return`<div class="cin">${stTag(m)} ${cdown(m)}${m.sd.map((x,k)=>`<label><input type="checkbox" data-ci="${m.mid}" data-k="${k}" ${v[k]=='1'?'checked':''}> ${esc(btag(x)||who(x))} checked in</label>`).join('')}<small class="fhint">If a player hasn’t checked in, you can forfeit the match: pick who advances, then press Final score.</small></div>`};
 // the courts as they sit in the gym; with entry, the organizer scores matches right on the court
 function courtBoard(admin,entry){const deck=onDeck(),on=C.t.on||{},n=C.t.courts.length;
   const cell=c=>{const i=+c.slice(1);if(i>n)return'';const m0=on[c]&&bdM(on[c]),m=m0&&!m0.r.done?m0:null,just=m0&&m0.r.done,sug=sugFor(c,deck);
     const P=CPOS[c],pick=admin&&!m&&deck.length?`<div class="${just?'callnext':''}">${just?`<p><b>${esc(m0.g.id)} is final.</b> Announce the next match:</p>`:''}${just&&sug?`<p class="ann">${dtag(sug.k)} ${esc(sug.g.id)} · ${vs(sug)}</p>`:''}<div class="bar" style="margin:6px 0 0"><select data-pick="${c}">${deck.map(x=>`<option value="${x.mid}" ${x==sug?'selected':''}>${x.clash?'⚠ ':x.just!=null?'⏱ ':''}${dshort(x.k)} ${x.g.id}: ${btag(x.sd[0])||who(x.sd[0])} vs ${btag(x.sd[1])||who(x.sd[1])}</option>`).join('')}</select><button class="go" data-call="${c}">Call</button></div></div>`:'';
-    return`<section class="ct${m?' '+dvc(m.k):' free'}" ${P?`style="grid-column:${P[0]};grid-row:${P[1]}"`:''}><h3>${esc(C.t.courts[i-1]?.name||'Court '+i)}${COURTPREF[c]?` <small class="dtag dv-${COURTPREF[c]}">${COURTPREF[c].toUpperCase()}</small>`:''}</h3>${m?(entry?bdEntry(m,c):bdCard(m,c)):'<p class="mute">Empty</p>'}
+    return`<section class="ct${m?' '+dvc(m.k):' free'}" ${P?`style="grid-column:${P[0]};grid-row:${P[1]}"`:''}><h3>${esc(C.t.courts[i-1]?.name||'Court '+i)}${COURTPREF[c]?` <small class="dtag dv-${COURTPREF[c]}">${COURTPREF[c].toUpperCase()}</small>`:''}</h3>${m&&admin?ciBox(m):''}${m?(entry?bdEntry(m,c):bdCard(m,c)):'<p class="mute">Empty</p>'}
     ${pick}${admin&&m?`<div class="bar" style="margin:6px 0 0"><button data-free="${c}">Take off court</button></div>`:''}</section>`};
   const grid=`<div class="courts">${Array.from({length:n},(_,i)=>cell('c'+(i+1))).join('')}${n==10?'<div class="ctab" style="grid-column:2/4;grid-row:3">Seating and scorers’ table</div>':''}</div>`;
   return grid+`<h2 style="margin-top:26px">On deck</h2>${deck.length?`<ol class="deck">${deck.slice(0,admin?40:12).map(x=>`<li class="${x.sd.some(y=>y.s==team)?'f-me':''}">${dtag(x.k)} ${x.clash?'<b class="live">Player still on court</b> · ':x.just!=null?`<b class="mute">Resting (finished ${x.just} min ago)</b> · `:''}<b>${x.g.id}</b> ${esc(mround(x))}: <b>${vs(x)}</b> <span class="mute">(${esc(who(x.sd[0]))} v ${esc(who(x.sd[1]))})</span></li>`).join('')}</ol>`:'<p class="mute">No matches are ready yet.</p>'}`}
 let DV='bsh';
-const divChips=()=>`<div class="chips" role="group" aria-label="Division">${bdDivs(C.t).map(k=>`<button data-dv="${k}" class="dv-${k.slice(0,2)}" aria-pressed="${k==DV}">${dshort(k)}</button>`).join('')}</div>`;
+const divChips=sum=>`<div class="chips" role="group" aria-label="Division">${bdDivs(C.t).map(k=>`<button data-dv="${k}" class="dv-${k.slice(0,2)}" aria-pressed="${k==DV}">${dshort(k)}</button>`).join('')}${sum?`<button data-dv="sum" class="dv-sum" aria-pressed="${DV=='sum'}">School Summary</button>`:''}</div>`;
+// what a followed school has going on: matches called, in progress, or finished in the last 5 minutes, then each entry's next match
+function schoolSum(keys){const now=Date.now(),act=[];
+  C.M.filter(m=>keys.includes(m.k)&&m.sd.some(x=>x.s==team)).forEach(m=>{const k=mstat(m);if(k=='called'||k=='play')act.push([k=='called'?0:1,m,0]);else if(k=='done'){const at=scores[m.mid]?.at;if(at&&now-at<5*60000)act.push([2,m,at+5*60000])}});
+  act.sort((a,b)=>a[0]-b[0]);const one=keys.length==1;
+  const lines=keys.map(k=>{const f=folLine(k,!one);return f?(one?'':`<h4 class="sumh">${dtag(k)} ${esc(dname(k))}</h4>`)+f:''}).join('');
+  return`<h4 class="sumh">Right now</h4>${act.length?`<div class="g sumg">${act.map(([,m,exp])=>{const h=bdCard(m);return exp?h.replace('<article ',`<article data-exp="${exp}" `):h}).join('')}</div>`:'<p class="mute">No matches called or in progress.</p>'}<h4 class="sumh">${one?'Entries':'Next matches'}</h4>${lines||`<p class="mute">${esc(team)} has no entries yet.</p>`}`}
 function placesOf(t,k,sc,slots){return bdRun(t,k,sc,slots).places}
 const schoolsIn=()=>[...new Set(Object.values(C.t.dr||{}).flat().filter(Boolean).map(v=>pslot(v).s).filter(Boolean))].sort();
 function leaderboard(){const P={};for(const k in C.D)C.D[k].places.forEach((o,i)=>{if(o?.s&&PTS[i]){const r=P[o.s]||={h:0,o:0};r[k[2]]+=PTS[i]}});
   const L=Object.entries(P).sort((a,b)=>(b[1].h+b[1].o)-(a[1].h+a[1].o));if(!L.length)return'<p class="mute">Points appear as places are decided: 10 for 1st, then 8, 7, 6, 5 and 4.</p>';
   const open=bdKind(C.t)!='reg';return`<table><tr><th class="l">School</th><th>High School</th>${open?'<th>Open</th><th>Total</th>':''}</tr>${L.map(([s,r],i)=>`<tr class="${s==team?'me':''}"><td class="l"><b>${i+1}. ${esc(s)}</b> <small class="code">${esc(codeOf(s))}</small></td><td>${r.h}</td>${open?`<td>${r.o}</td><td><b>${r.h+r.o}</b></td>`:''}</tr>`).join('')}</table>`}
 function bdEntry(m,court){const K=keeper(),sd=m.sd,lock=K&&!m.ready,r=m.r,d=scores[m.mid]||{},s=d.s||[],n=m.g.c?3:1;
-  return`<article class="m ${dvc(m.k)}" data-m="${m.mid}"><header><span>${court?esc(C.t.courts[+court.slice(1)-1]?.name)+' · ':''}${dshort(m.k)} · ${esc(mround(m))} · ${m.g.id}</span><span class="${r.live?'live':''}">${r.done?'Final':m.g.c?'Best 2 of 3 to 15':'1 game to 25'}</span></header><div class="ent2" style="--n:${n}"><span style="grid-row:1;grid-column:1"></span>${Array.from({length:n},(_,i)=>`<span class="mute gh" style="grid-row:1;grid-column:${i+2}">${n>1?'G'+(i+1):'Score'}</span>`).join('')}${sd.map((x,k)=>`<b style="grid-row:${k+2};grid-column:1">${x.c?`<span class="code">${esc(x.c)}</span> `:''}${esc(who(x))}<small>${esc(x.s||'')}</small></b>`).join('')}
+  return`<article class="m ${dvc(m.k)}" data-m="${m.mid}"><header><span>${court?esc(C.t.courts[+court.slice(1)-1]?.name)+' · ':''}${dshort(m.k)} · ${esc(mround(m))} · ${m.g.id}</span><span>${r.done?'Match Complete':m.g.c?'Best 2 of 3 to 15':'1 game to 25'}</span></header><div class="ent2" style="--n:${n}"><span style="grid-row:1;grid-column:1"></span>${Array.from({length:n},(_,i)=>`<span class="mute gh" style="grid-row:1;grid-column:${i+2}">${n>1?'G'+(i+1):'Score'}</span>`).join('')}${sd.map((x,k)=>`<b style="grid-row:${k+2};grid-column:1">${x.c?`<span class="code">${esc(x.c)}</span> `:''}${esc(who(x))}<small>${esc(x.s||'')}</small></b>`).join('')}
   ${Array.from({length:n},(_,i)=>{const off=i==2&&r.skip3;return[0,1].map(k=>`<input style="grid-row:${k+2};grid-column:${i+2}" id="${m.mid}_${2*i+k}" data-di="${2*i+k}" ${lock||off?'disabled':''} inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" class="${r.sets[i]?.ok&&(k?r.sets[i].y>r.sets[i].x:r.sets[i].x>r.sets[i].y)?'w1':''}" aria-label="${esc(btag(sd[k])||who(sd[k]))}, ${n>1?'game '+(i+1):'score'}" ${off?'placeholder="–"':''} value="${off?'':s[2*i+k]??''}">`).join('')}).join('')}</div>
   <div class="bmsg" role="status">${r.bad?`<p class="warn" style="padding:0">${m.g.c?'A game ends at 15, needs a 2-point lead after 14 all, and is capped at 21.':'A game ends at 25.'} Check the score.</p>`:''}${r.skip3?'<p class="mute" style="padding:0">Won in 2 games, so there’s no game 3.</p>':''}</div>
   ${lock?'<p class="warn">Opens when both players are known.</p>':`<div class="ft">${r.done&&!r.live?'':`<button class="go" data-dfin>Final score</button>`}${!K?`<select data-win aria-label="Winner without scores"><option value="">By score</option>${[1,2].map(k=>`<option value="${k}" ${d.win==k?'selected':''}>${esc(btag(sd[k-1])||who(sd[k-1]))} advances</option>`).join('')}</select>`:''}<button data-clear>Clear</button></div>`}</article>`}
@@ -3109,10 +3130,10 @@ function dfinal(mid){const m=bdM(mid);if(!m)return;const d={...(scores[mid]||{})
   const c=C.where[mid];d.fin=true;d.at=Date.now();saveScore(mid,d,()=>{if(!c||!org())return'Final score saved.';const s=sugFor(c,onDeck());return`Final. ${C.t.courts[+c.slice(1)-1]?.name||'Court'} is free${s?`. Next: ${dshort(s.k)} ${s.g.id}, ${btag(s.sd[0])} vs ${btag(s.sd[1])}`:''}.`})}
 let DR=null,DRT=null;
 const drOf=k=>{if(DRT!=tid){DR=JSON.parse(JSON.stringify(PRIV[tid]?.dr||C.t.dr||{}));DRT=tid;setDirty=false}return DR[k]||=[]};
-const BDL={schedule:'Courts',bracket:'Draws',pools:'Results'};
+const BDL={schedule:'Courts',bracket:'Draws',pools:'Results',map:'Court map'};
 // one line for each entry of the school being followed
-function folLine(k){if(!team)return'';const D=C.D[k],ids=D.T0.g.map(g=>g.id),E=new Map();ids.forEach(id=>D.side[id].forEach(x=>{if(x.n&&x.s==team)E.set(x.c||x.n,x)}));
-  if(!E.size)return`<p class="mute fol">${esc(team)} has no entries in ${esc(dname(k))}.</p>`;
+function folLine(k,quiet){if(!team)return'';const D=C.D[k],ids=D.T0.g.map(g=>g.id),E=new Map();ids.forEach(id=>D.side[id].forEach(x=>{if(x.n&&x.s==team)E.set(x.c||x.n,x)}));
+  if(!E.size)return quiet?'':`<p class="mute fol">${esc(team)} has no entries in ${esc(dname(k))}.</p>`;
   const li=[...E.values()].sort((a,b)=>(a.c||'').localeCompare(b.c||'')).map(x=>{const id0=x.c||x.n,has=id=>D.side[id].some(y=>(y.c||y.n)==id0&&y.s==x.s);
     const nx=ids.find(id=>has(id)&&!D.R[id].bye&&!D.R[id].done),opp=id=>{const o=D.side[id].find(y=>!((y.c||y.n)==id0&&y.s==x.s));return o?(o.n?btag(o)||o.n:o.txt.replace(/^(Winner|Loser) of/,(w)=>'the '+w.toLowerCase())):''};
     let st;if(nx){const mid=k+'-'+nx,c=C.where[mid];st=c?`<b class="oc">ON ${esc((C.t.courts[+c.slice(1)-1]?.name||'Court').toUpperCase())}</b> - ${nx} ${esc(rname(k,nx))} vs ${esc(opp(nx))}`:`Next match is ${nx} ${esc(rname(k,nx))} against ${esc(opp(nx))}`}
@@ -3127,10 +3148,15 @@ window.addEventListener('resize',()=>{if(C?.bd&&tab=='bracket')bdLines()});
 const BDV={
 schedule(){const mineL=team?C.M.filter(m=>m.sd.some(x=>x.s==team)&&!m.r.done&&m.ready):[];
   return`${team?`<section class="mine"><div><h2>${esc(team)}</h2><p class="next">${mineL.length?mineL.length+' match'+(mineL.length>1?'es':'')+' ready or on court':'No matches waiting right now.'}</p></div>${grid(mineL.map(m=>bdCard(m)))}</section>`:''}<h2>Courts</h2><p class="mute" style="margin:4px 0 12px">Matches are called to the next free court.${org()?' Enter scores right on the court, then press Final score.':''}</p>${courtBoard(org(),org())}`},
-bracket(){if(!C.D[DV])DV=bdDivs(C.t)[0];const D=C.D[DV],M=Object.fromEntries(C.M.map(m=>[m.mid,m]));
+map(){const n=C.t.courts.length,on=C.t.on||{},w=C.t.courts.filter(c=>c.where);
+  return`<h2>Court map</h2><p class="mute" style="margin:4px 0 12px">The courts as they sit in the gym, with the division each court is for and what’s on it now.</p><div class="courts cmap">${Array.from({length:n},(_,i)=>{const c='c'+(i+1),P=CPOS[c],m0=on[c]&&bdM(on[c]),m=m0&&!m0.r.done?m0:null,pf=COURTPREF[c];
+    return`<section class="ct cm${m?' '+dvc(m.k):' free'}" ${P?`style="grid-column:${P[0]};grid-row:${P[1]}"`:''}><h3><span class="cnum">${i+1}</span> ${esc(C.t.courts[i]?.name||'Court '+(i+1))}${pf?` <small class="dtag dv-${pf}">${pf.toUpperCase()}</small>`:''}</h3>${m?`<p>${stTag(m)} ${cdown(m)}</p><p>${dtag(m.k)} <b>${m.g.id}</b> ${vs(m)}</p>`:'<p class="mute">Free</p>'}</section>`}).join('')}${n==10?'<div class="ctab" style="grid-column:2/4;grid-row:3">Seating and scorers’ table</div>':''}</div>
+  <p class="mute legend" style="margin-top:12px">${D5.map(([k,l])=>`<b class="dtag dv-${k}">${k.toUpperCase()}</b> ${l}`).join(' &nbsp; ')}</p>${w.length?`<ul class="inf gl">${w.map(c=>`<li><b>${esc(c.name)}</b><br>${esc(c.where)}</li>`).join('')}</ul>`:''}`},
+bracket(){if(DV=='sum')return`<h2>School Summary</h2>${divChips(1)}${team?`<section class="folbox sumbox"><h3>${esc(team)}</h3>${schoolSum(bdDivs(C.t))}<p class="mute legend"><i class="f-on"></i>On court <i class="f-win"></i>Won <i class="f-loss"></i>Lost <i class="f-out"></i>Knocked out</p></section>`:`<section class="folbox sumbox"><label>Pick a school to follow <select data-sumteam><option value="">Choose…</option>${schoolsIn().map(x=>`<option>${esc(x)}</option>`).join('')}</select></label></section>`}`;
+  if(!C.D[DV])DV=bdDivs(C.t)[0];const D=C.D[DV],M=Object.fromEntries(C.M.map(m=>[m.mid,m]));
   const cardOf=id=>{const m=M[DV+'-'+id];if(m)return bdCard(m,null,1);const sd=D.side[id];return`<article class="m byec ${dvc(DV)}" data-g="${id}"><header><span>${id}</span><span>Bye</span></header>${sd.map(x=>`<div class="side"><div>${sideHtml(x)}</div><div></div></div>`).join('')}</article>`};
-  return`<h2>${esc(dname(DV))}</h2>${divChips()}${team?`<section class="folbox"><h3>${esc(team)}</h3>${folLine(DV)}<p class="mute legend"><i class="f-on"></i>On court <i class="f-win"></i>Won <i class="f-loss"></i>Lost <i class="f-out"></i>Knocked out</p></section>`:''}${!(C.t.dr?.[DV]||[]).some(Boolean)?'<p class="mute" style="margin-top:12px">The draw for this division isn’t posted yet.</p>':''}${D.T0.rounds.map(([h,cols])=>`<section class="bk"><h2>${h}</h2><div class="scroll"><div class="bbr bdbr"><svg class="lnk" aria-hidden="true"></svg>${cols.map(([l,ids])=>`<div class="bc"><h3>${l}</h3>${ids.split(' ').map(cardOf).join('')}</div>`).join('')}</div></div></section>`).join('')}`},
-pools(){const q=bdKind(C.t)=='reg'?8:bdKind(C.t)=='fin'?4:2;
+  return`<h2>${esc(dname(DV))}</h2>${divChips(1)}${team?`<section class="folbox"><h3>${esc(team)}</h3>${schoolSum([DV])}<p class="mute legend"><i class="f-on"></i>On court <i class="f-win"></i>Won <i class="f-loss"></i>Lost <i class="f-out"></i>Knocked out</p></section>`:''}${!(C.t.dr?.[DV]||[]).some(Boolean)?'<p class="mute" style="margin-top:12px">The draw for this division isn’t posted yet.</p>':''}${D.T0.rounds.map(([h,cols])=>`<section class="bk"><h2>${h}</h2><div class="scroll"><div class="bbr bdbr"><svg class="lnk" aria-hidden="true"></svg>${cols.map(([l,ids])=>`<div class="bc"><h3>${l}</h3>${ids.split(' ').map(cardOf).join('')}</div>`).join('')}</div></div></section>`).join('')}`},
+pools(){if(!C.D[DV])DV=bdDivs(C.t)[0];const q=bdKind(C.t)=='reg'?8:bdKind(C.t)=='fin'?4:2;
   return`<div class="cols"><section><h2>Places</h2>${divChips()}${(()=>{const p=C.D[DV]?.places||[];return`<table style="margin-top:10px">${p.map((o,i)=>`<tr class="${o?.s&&o.s==team?'me':''}${i==(DV[2]=='o'&&bdKind(C.t)=='fin'?2:q)?' brk':''}"><td class="rk">${i+1}</td><td class="l">${o?`<b>${esc(o.n)}</b><small><span class="code">${esc(o.c||'')}</span> ${esc(o.s)}</small>`:'<span class="mute">Not decided yet</span>'}</td><td>${PTS[i]?PTS[i]+' pts':''}</td></tr>`).join('')}</table><p class="mute" style="margin-top:8px">The line shows who moves on.</p>`})()}</section><section><h2>School points</h2>${leaderboard()}</section></div>`},
 info(){return BV.info.call(this).replace(/<section><h2>How the day works<\/h2>[\s\S]*?<\/ul>/,`<section><h2>How the day works</h2><ul class="inf"><li><b>Championship side</b><br>Best 2 of 3 games to 15. A 2-point lead is needed after 14 all, capped at 21.</li><li><b>All other matches</b><br>1 game to 25, capped at 25.</li><li><b>Courts</b><br>Matches are called to the next free court. Check the Courts tab.</li></ul>`)},
 scores(){const K=keeper(),on=C.t.on||{},cs=C.t.courts;if(gym>=cs.length)gym=0;
@@ -3300,7 +3326,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if('demo'in D){const id='practice',t={...DEMO.t,division:'Practice',date:today()};T[id]=t;scores={};Promise.all([put('tournaments/'+id,t),HUB.setPin(id,HUB.newPin()),...Object.entries(DEMO.scores).map(([k,v])=>put(`scores/${id}/m/${k}`,v))]).then(()=>{openT(id);go('schedule');toast('Practice tournament loaded')},()=>{})}
   else if('new'in D)go('fresh');
   else if(D.dv){DV=D.dv;if(tab=='setup'&&$('#drw'))$('#drw').innerHTML=drawGrid();else render(1)}
-  else if(D.call){const m=$(`[data-pick="${D.call}"]`)?.value;if(m)saveT({on:{...(C.t.on||{}),[D.call]:m}},'Called to '+(C.t.courts[+D.call.slice(1)-1]?.name||D.call))}
+  else if(D.call){const m=$(`[data-pick="${D.call}"]`)?.value;if(m)saveT({on:{...(C.t.on||{}),[D.call]:m},onat:{...(C.t.onat||{}),[D.call]:Date.now()}},'Called to '+(C.t.courts[+D.call.slice(1)-1]?.name||D.call))}
   else if(D.free){const o={...(C.t.on||{})};delete o[D.free];saveT({on:o},'Court cleared')}
   else if('dfin'in D){const f=document.activeElement;if(f?.dataset?.di){dcommit(f);f.blur()}const m0=b.closest('[data-m]')?.dataset.m;setTimeout(()=>dfinal(m0),60)}
   else if('ddone'in D){const f=document.activeElement;if(f?.dataset?.di){dcommit(f);f.blur()}setTimeout(()=>{const m=bdM(mid);toast(!m?.r.any?'Enter a score first.':m.r.bad?'Check the score: it doesn’t follow the scoring rules.':m.r.live?'Saved. Turn off On now when the match ends.':m.r.done?'Saved. This match is final.':'Saved, but there’s no winner yet.')},50)}
@@ -3339,6 +3365,8 @@ document.addEventListener('change',e=>{const x=e.target,mid=x.closest('[data-m]'
   else if(x.id=='pickGym'){gym=+x.value;deskSlot=null;ls.set('hc-gym',gym);render(1)}
   else if(x.id=='pickT'){if(x.value)pickTourney(x.value)}
   else if(x.id=='pickTeam'){if(tab=='home')return;team=x.value;ls.set('hc-team-'+tid,team);render(1)}
+  else if('sumteam'in x.dataset){team=x.value;ls.set('hc-team-'+tid,team);render(1)}
+  else if(x.dataset.ci){const v=ciOf(x.dataset.ci).split('');v[+x.dataset.k]=x.checked?'1':'0';const j=v.join('');saveT({ci:{...(C.t.ci||{}),[x.dataset.ci]:j}},j=='11'?'Both checked in. Match in progress.':'Check-in saved')}
   else if(mid&&x.dataset.i)commit(x);
   else if(mid&&x.dataset.bi)bcommit(x);
   else if(mid&&x.dataset.di)dcommit(x);
