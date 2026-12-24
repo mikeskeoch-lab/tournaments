@@ -2992,7 +2992,7 @@ const dbl=k=>k[1]=='d';
 const tpl=(s,pl,lab,rounds)=>({g:s.split(',').map(x=>{const[id,A,B,c]=x.trim().split(' ');return{id,A,B,c:!!c}}),pl:pl.split(' '),lab,rounds});
 const R16=['Round of 16','Quarterfinals','Semifinals','Final'];
 const BDT={
-reg:tpl('X1 p8 p9 c,X2 p19 p12 c,X3 p11 p18 c,X4 p7 p10 c,G1 p1 p16 c,G2 p17 wX1 c,G3 p5 wX2 c,G4 p13 p4 c,G5 p3 p14 c,G6 wX3 p6 c,G7 wX4 p20 c,G8 p15 p2 c,X5 lG4 lX1,X6 lG1 lX2,X7 lG8 lX3,X8 lG5 lX4,G9 wX6 lG2,G10 lG3 wX5,G11 wX8 lG6,G12 lG7 wX7,G13 wG1 wG2 c,G14 wG3 wG4 c,G15 wG5 wG6 c,G16 wG7 wG8 c,G17 wG12 lG13,G18 wG11 lG14,G19 wG10 lG15,G20 wG9 lG16,G21 wG13 wG14 c,G22 wG15 wG16 c,G23 wG20 wG19,G24 wG18 wG17,G25 wG21 wG22 c,G26 lG23 lG24,G27 wG23 lG22,G28 wG24 lG21,G29 wG27 wG28,G30 lG27 lG28,G31 wG29 lG25 c',
+reg:tpl('X1 p8 p9 c,X2 p19 p12 c,X3 p11 p18 c,X4 p7 p10 c,G1 p1 p16 c,G2 p17 wX1 c,G3 p5 wX2 c,G4 p13 p4 c,G5 p3 p14 c,G6 wX3 p6 c,G7 wX4 p20 c,G8 p15 p2 c,X5 lG4 lG3,X6 lX2 lG1,X7 lG5 lG7,X8 lG6 lG8,G9 wX6 lG2,G10 lX1 wX5,G11 wX7 lX3,G12 lX4 wX8,G13 wG1 wG2 c,G14 wG3 wG4 c,G15 wG5 wG6 c,G16 wG7 wG8 c,G17 wG12 lG13,G18 wG11 lG14,G19 wG9 lG16,G20 wG10 lG15,G21 wG13 wG14 c,G22 wG15 wG16 c,G23 wG19 wG20,G24 wG18 wG17,G25 wG21 wG22 c,G26 lG23 lG24,G27 wG23 lG21,G28 wG24 lG22,G29 wG27 wG28,G30 lG27 lG28,G31 wG29 lG25 c',
   'wG25 wG31 lG31 lG29 wG30 lG30 wG26 lG26',['A1','C2','B1','D2','C1','A2','D1','B2','E1','G2','F1','H2','G1','E2','H1','F2','I1','I2','J1','J2'],
   [['Championship',[['Play-in','X1 X2 X3 X4'],['Round of 16','G1 G2 G3 G4 G5 G6 G7 G8'],['Quarterfinals','G13 G14 G15 G16'],['Semifinals','G21 G22'],['Final','G25'],['2nd place match','G31']]],
    ['Consolation',[['Play-in','X5 X6 X7 X8'],['Round 1','G9 G10 G11 G12'],['Round 2','G17 G18 G19 G20'],['Round 3','G23 G24'],['Round 4','G27 G28'],['Consolation final','G29']]],
@@ -3004,6 +3004,20 @@ fin:tpl('G1 p1 p2 c,G2 p3 p4 c,G3 p5 p6 c,G4 p7 p8 c,G5 p9 p10 c,G6 p11 p12 c,G7
 oct:tpl('G1 p1 p8 c,G2 p5 p4 c,G3 p3 p6 c,G4 p7 p2 c,G5 lG1 lG2,G6 lG3 lG4,G7 wG1 wG2 c,G8 wG3 wG4 c,G9 wG6 lG7,G10 wG5 lG8,G11 wG7 wG8 c,G12 wG9 wG10,G13 wG12 lG11 c',
   'wG11 wG13 lG13',['Seed 1','Seed 2','Seed 3','Seed 4','Seed 5','Seed 6','Seed 7','Seed 8'],
   [['Championship',[['Quarterfinals','G1 G2 G3 G4'],['Semifinals','G7 G8'],['Final','G11'],['2nd place match','G13']]],['Consolation',[['Round 1','G5 G6'],['Round 2','G9 G10'],['Consolation final','G12']]]])};
+// one game number series in calling order (consolation wiring keeps rematches to a minimum)
+function renum(T,order){const m=Object.fromEntries(order.split(' ').map((o,i)=>[o,'G'+(i+1)])),r=x=>x[0]=='p'?x:x[0]+m[x.slice(1)];
+  T.g=T.g.map(g=>({...g,id:m[g.id],A:r(g.A),B:r(g.B)})).sort((a,b)=>+a.id.slice(1)-+b.id.slice(1));T.pl=T.pl.map(r);T.rounds=T.rounds.map(([h,rs])=>[h,rs.map(([l,ids])=>[l,ids.split(' ').map(i=>m[i]).join(' ')])]);return T}
+renum(BDT.reg,'X1 X2 X3 X4 G1 G2 G3 G4 G5 G6 G7 G8 X5 X6 X7 X8 G13 G14 G15 G16 G9 G10 G11 G12 G19 G20 G17 G18 G21 G22 G23 G24 G26 G27 G28 G25 G29 G30 G31');
+renum(BDT.fin,'G1 G2 G3 G4 G5 G6 G7 G8 G13 G14 G15 G16 G9 G10 G11 G12 G20 G19 G18 G17 G21 G22 G23 G24 G26 G27 G25 G28 G29 G30');
+renum(BDT.oct,'G1 G2 G3 G4 G7 G8 G5 G6 G9 G10 G11 G12 G13');
+// draw view: each column is ordered by where its winners go next, so the connecting lines never cross
+function tidy(T){const by=Object.fromEntries(T.g.map(g=>[g.id,g]));T.rounds=T.rounds.map(([h,cols])=>{const C=cols.map(([l,ids])=>[l,ids.split(' ')]);
+  for(let i=C.length-2;i>=0;i--){const key=id=>{for(let j=i+1;j<C.length;j++){const k=C[j][1].findIndex(g=>by[g].A=='w'+id||by[g].B=='w'+id);if(k>=0)return(j*100+k)*2+(by[C[j][1][k]].A=='w'+id?0:1)}return 1e9};
+    C[i][1]=C[i][1].map((g,n)=>[g,key(g),n]).sort((a,b)=>a[1]-b[1]||a[2]-b[2]).map(x=>x[0])}
+  return[h,C.map(([l,a])=>[l,a.join(' ')])]});return T}
+tidy(BDT.reg);tidy(BDT.fin);tidy(BDT.oct);
+// regional lines are named by their first game now that schools are placed by the draw builder
+BDT.reg.lab=BDT.reg.lab.map((_,i)=>{const g=BDT.reg.g.find(g=>g.A=='p'+(i+1)||g.B=='p'+(i+1));return g.id+(g.A=='p'+(i+1)?' (1)':' (2)')});
 const PTS=[10,8,7,6,5,4];
 const bdKind=t=>(t.format||'').slice(4); // reg, fin or ghac
 const bdDivs=t=>D5.flatMap(([k])=>bdKind(t)=='reg'?[k+'h']:[k+'h',k+'o']);
@@ -3060,18 +3074,22 @@ const COURTPREF={c1:'gs',c2:'gs',c4:'bd',c5:'bd',c6:'gd',c7:'gd',c8:'bs',c9:'bs'
 const onDeck=()=>{const busy=new Set(Object.entries(C.t.on||{}).filter(([,m])=>m&&bdM(m)&&!bdM(m).r.done).map(x=>x[1]));
   const order=Object.fromEntries(Object.keys(C.D).map(k=>[k,C.D[k].T0.g.map(g=>g.id)]));
   const ppl=x=>String(x.n||'').split('/').map(v=>v.trim()+'|'+x.s),playing=new Set(C.M.filter(m=>busy.has(m.mid)).flatMap(m=>m.sd.flatMap(ppl)));
-  return C.M.filter(m=>m.ready&&!m.r.done&&!busy.has(m.mid)).sort((a,b)=>order[a.k].indexOf(a.g.id)-order[b.k].indexOf(b.g.id)||D5.findIndex(x=>x[0]==a.k.slice(0,2))-D5.findIndex(x=>x[0]==b.k.slice(0,2))).map(m=>({...m,clash:m.sd.some(x=>ppl(x).some(v=>playing.has(v)))}))};
-const sugFor=(c,deck)=>{const pref=deck.filter(x=>!x.clash);return pref.find(x=>x.k.slice(0,2)==COURTPREF[c])||pref[0]||deck[0]};
+  const last={};C.M.forEach(m=>{const at=m.r.done&&scores[m.mid]?.at;if(at)m.sd.flatMap(ppl).forEach(v=>{if(!(last[v]>at))last[v]=at})});const now=Date.now();
+  const rest=m=>{const t=Math.max(0,...m.sd.flatMap(ppl).map(v=>last[v]||0));return t&&now-t<REST*60000?Math.max(0,Math.floor((now-t)/60000)):null};
+  return C.M.filter(m=>m.ready&&!m.r.done&&!busy.has(m.mid)).sort((a,b)=>order[a.k].indexOf(a.g.id)-order[b.k].indexOf(b.g.id)||D5.findIndex(x=>x[0]==a.k.slice(0,2))-D5.findIndex(x=>x[0]==b.k.slice(0,2))).map(m=>({...m,clash:m.sd.some(x=>ppl(x).some(v=>playing.has(v))),just:rest(m)}))};
+// a player who finished under REST minutes ago is skipped when another match is ready, so nobody is called straight back on court
+const REST=10;
+const sugFor=(c,deck)=>{const ok=deck.filter(x=>!x.clash),pref=ok.filter(x=>x.just==null);return pref.find(x=>x.k.slice(0,2)==COURTPREF[c])||pref[0]||ok.find(x=>x.k.slice(0,2)==COURTPREF[c])||ok[0]||deck[0]};
 const vs=x=>`${esc(btag(x.sd[0])||who(x.sd[0]))} vs ${esc(btag(x.sd[1])||who(x.sd[1]))}`;
 const CPOS={c1:[1,1],c2:[1,2],c3:[1,3],c4:[2,1],c5:[2,2],c6:[3,1],c7:[3,2],c8:[4,1],c9:[4,2],c10:[4,3]};
 // the courts as they sit in the gym; with entry, the organizer scores matches right on the court
 function courtBoard(admin,entry){const deck=onDeck(),on=C.t.on||{},n=C.t.courts.length;
   const cell=c=>{const i=+c.slice(1);if(i>n)return'';const m0=on[c]&&bdM(on[c]),m=m0&&!m0.r.done?m0:null,just=m0&&m0.r.done,sug=sugFor(c,deck);
-    const P=CPOS[c],pick=admin&&!m&&deck.length?`<div class="${just?'callnext':''}">${just?`<p><b>${esc(m0.g.id)} is final.</b> Announce the next match:</p>`:''}${just&&sug?`<p class="ann">${dtag(sug.k)} ${esc(sug.g.id)} · ${vs(sug)}</p>`:''}<div class="bar" style="margin:6px 0 0"><select data-pick="${c}">${deck.map(x=>`<option value="${x.mid}" ${x==sug?'selected':''}>${x.clash?'⚠ ':''}${dshort(x.k)} ${x.g.id}: ${btag(x.sd[0])||who(x.sd[0])} vs ${btag(x.sd[1])||who(x.sd[1])}</option>`).join('')}</select><button class="go" data-call="${c}">Call</button></div></div>`:'';
+    const P=CPOS[c],pick=admin&&!m&&deck.length?`<div class="${just?'callnext':''}">${just?`<p><b>${esc(m0.g.id)} is final.</b> Announce the next match:</p>`:''}${just&&sug?`<p class="ann">${dtag(sug.k)} ${esc(sug.g.id)} · ${vs(sug)}</p>`:''}<div class="bar" style="margin:6px 0 0"><select data-pick="${c}">${deck.map(x=>`<option value="${x.mid}" ${x==sug?'selected':''}>${x.clash?'⚠ ':x.just!=null?'⏱ ':''}${dshort(x.k)} ${x.g.id}: ${btag(x.sd[0])||who(x.sd[0])} vs ${btag(x.sd[1])||who(x.sd[1])}</option>`).join('')}</select><button class="go" data-call="${c}">Call</button></div></div>`:'';
     return`<section class="ct${m?' '+dvc(m.k):' free'}" ${P?`style="grid-column:${P[0]};grid-row:${P[1]}"`:''}><h3>${esc(C.t.courts[i-1]?.name||'Court '+i)}${COURTPREF[c]?` <small class="dtag dv-${COURTPREF[c]}">${COURTPREF[c].toUpperCase()}</small>`:''}</h3>${m?(entry?bdEntry(m,c):bdCard(m,c)):'<p class="mute">Empty</p>'}
     ${pick}${admin&&m?`<div class="bar" style="margin:6px 0 0"><button data-free="${c}">Take off court</button></div>`:''}</section>`};
   const grid=`<div class="courts">${Array.from({length:n},(_,i)=>cell('c'+(i+1))).join('')}${n==10?'<div class="ctab" style="grid-column:2/4;grid-row:3">Seating and scorers’ table</div>':''}</div>`;
-  return grid+`<h2 style="margin-top:26px">On deck</h2>${deck.length?`<ol class="deck">${deck.slice(0,admin?40:12).map(x=>`<li class="${x.sd.some(y=>y.s==team)?'f-me':''}">${dtag(x.k)} ${x.clash?'<b class="live">Player still on court</b> · ':''}<b>${x.g.id}</b> ${esc(mround(x))}: <b>${vs(x)}</b> <span class="mute">(${esc(who(x.sd[0]))} v ${esc(who(x.sd[1]))})</span></li>`).join('')}</ol>`:'<p class="mute">No matches are ready yet.</p>'}`}
+  return grid+`<h2 style="margin-top:26px">On deck</h2>${deck.length?`<ol class="deck">${deck.slice(0,admin?40:12).map(x=>`<li class="${x.sd.some(y=>y.s==team)?'f-me':''}">${dtag(x.k)} ${x.clash?'<b class="live">Player still on court</b> · ':x.just!=null?`<b class="mute">Resting (finished ${x.just} min ago)</b> · `:''}<b>${x.g.id}</b> ${esc(mround(x))}: <b>${vs(x)}</b> <span class="mute">(${esc(who(x.sd[0]))} v ${esc(who(x.sd[1]))})</span></li>`).join('')}</ol>`:'<p class="mute">No matches are ready yet.</p>'}`}
 let DV='bsh';
 const divChips=()=>`<div class="chips" role="group" aria-label="Division">${bdDivs(C.t).map(k=>`<button data-dv="${k}" class="dv-${k.slice(0,2)}" aria-pressed="${k==DV}">${dshort(k)}</button>`).join('')}</div>`;
 function placesOf(t,k,sc,slots){return bdRun(t,k,sc,slots).places}
@@ -3088,7 +3106,7 @@ function dcommit(x){const mid=x.closest('[data-m]')?.dataset.m;if(!mid)return;co
   if(s[k]===v)return;s[k]=v;delete d.win;delete d.fin;d.s=s;saveScore(mid,d,'Saved')}
 function dfinal(mid){const m=bdM(mid);if(!m)return;const d={...(scores[mid]||{})},r=bdResult(m.g,d,m.sd,0);
   if(!r.win)return toast(r.bad?'Check the score: it doesn’t follow the scoring rules.':'Enter the score first.');
-  const c=C.where[mid];d.fin=true;saveScore(mid,d,()=>{if(!c||!org())return'Final score saved.';const s=sugFor(c,onDeck());return`Final. ${C.t.courts[+c.slice(1)-1]?.name||'Court'} is free${s?`. Next: ${dshort(s.k)} ${s.g.id}, ${btag(s.sd[0])} vs ${btag(s.sd[1])}`:''}.`})}
+  const c=C.where[mid];d.fin=true;d.at=Date.now();saveScore(mid,d,()=>{if(!c||!org())return'Final score saved.';const s=sugFor(c,onDeck());return`Final. ${C.t.courts[+c.slice(1)-1]?.name||'Court'} is free${s?`. Next: ${dshort(s.k)} ${s.g.id}, ${btag(s.sd[0])} vs ${btag(s.sd[1])}`:''}.`})}
 let DR=null,DRT=null;
 const drOf=k=>{if(DRT!=tid){DR=JSON.parse(JSON.stringify(PRIV[tid]?.dr||C.t.dr||{}));DRT=tid;setDirty=false}return DR[k]||=[]};
 const BDL={schedule:'Courts',bracket:'Draws',pools:'Results'};
@@ -3122,7 +3140,7 @@ scores(){const K=keeper(),on=C.t.on||{},cs=C.t.courts;if(gym>=cs.length)gym=0;
   ${gym<0?courtBoard(!K,1):`<div class="one">${m0&&!m0.r.done?bdEntry(m0,c0):`<p class="mute">${esc(cs[gym]?.name)}: waiting for the next match.</p>`}</div>`}
   ${K?'':`<h3 style="margin:22px 0 8px">Fix any match</h3><label class="gy">Match <select id="fixm"><option value="">Choose a match</option>${all.map(m=>`<option value="${m.mid}" ${m.mid==fixM?'selected':''}>${dshort(m.k)} ${m.g.id}: ${esc(btag(m.sd[0])||who(m.sd[0]))} v ${esc(btag(m.sd[1])||who(m.sd[1]))}${m.r.done?' (final)':''}</option>`).join('')}</select></label><div class="one" style="margin-top:12px">${fixM&&bdM(fixM)?bdEntry(bdM(fixM)):''}</div>`}</div>`},
 setup(){const t0=C.t;let h;C.t={...t0,teams:{},times:[]};try{h=V.setup()}finally{C.t=t0}const t=C.t,kind=bdKind(t);if(!C.D[DV])DV=bdDivs(t)[0];
-  const src=kind=='reg'?`<div class="bar" style="margin:10px 0 0"><button type="button" data-build>Build draws from coach entries</button><span class="mute">Each division gets its own random school order. A school’s Seed 1 and Seed 2 always land in opposite halves. Press again to reshuffle.</span></div><label style="max-width:520px">School codes, one school per line (School | Code)<textarea name="codes" rows="8">${esc(Object.entries(t.codes||{}).map(([s,c])=>s+' | '+c).join('\n'))}</textarea></label>`
+  const src=kind=='reg'?`<div class="bar" style="margin:10px 0 0"><button type="button" data-build>Build draws from coach entries</button><span class="mute">List schools strongest first: the order is your ranking. Each division gets its own random layout. A school’s two entries land in opposite halves, never both get a bye, and no two schools meet in two opening games. Stronger entries get the byes. Press again to reshuffle.</span></div><label style="max-width:520px">Schools, strongest first, with codes (School | Code)<textarea name="codes" rows="8">${esc(Object.entries(t.codes||{}).map(([s,c])=>s+' | '+c).join('\n'))}</textarea></label>`
     :`<div class="bar" style="margin:10px 0 0"><button type="button" data-pullq>Fill from ${kind=='fin'?'regional results and Open entries':'Halton Finals results'}</button><span class="mute">${kind=='fin'?'A1 is 1st at '+esc(T[t.from?.[0]]?.name||'the first regional')+', B1 is 1st at '+esc(T[t.from?.[1]]?.name||'the second regional')+'. Open draws use coach Open entries in sign-up order.':'Halton qualifiers go into Seeds 2, 4, 8 and 6. Add the other leagues’ entries yourself.'}</span></div>`;
   const draws=`<section><h3>Draws</h3><p class="mute">Each line is “First Last | School | Code”, like “Joe Smith | Nelson | NEL1”. For doubles: “First Last / First Last | School | Code”. Leave a line empty for a bye. Fans see first names and codes only.</p>${src}<div id="drw">${drawGrid()}</div>
     <label class="ck" style="margin-top:12px"><input type="checkbox" name="lock" ${t.lock?'checked':''}><span>Lock coach entries (coaches can’t change names)</span></label></section>`;
@@ -3147,13 +3165,38 @@ function bdSaveDr(){const full=DRT==tid&&DR?DR:(PRIV[tid]?.dr||C.t.dr||{});if(DR
   return Object.fromEntries(Object.entries(full).map(([k,a])=>[k,(a||[]).map(pubSlot)]))}
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const codesFrom=v=>Object.fromEntries(String(v||'').split('\n').map(l=>l.split('|').map(x=>x.trim())).filter(x=>x[0]).map(([s,c])=>[s,(c||defCode(s)).toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5)||defCode(s)]));
+// Regional draw builder. Entries are {v,s,seed,r} (r = school rank, 0 = strongest). Hard rules: a school's two entries in opposite halves,
+// and never a bye for both entries of one school. Then, by weight: no two schools meeting in two opening games, byes to stronger entries,
+// play-ins for weaker ones, the top 4 schools' Seed 1s in different quarters. Near-best layouts are picked at random, so every division differs.
+function slotInfo(T0){const n=T0.lab.length,G=T0.g,byId=Object.fromEntries(G.map(g=>[g.id,g])),up={};G.forEach(g=>[g.A,g.B].forEach(x=>{if(x[0]=='w')up[x.slice(1)]=g.id}));
+  const fin=byId[T0.pl[0].slice(1)],sf=[fin.A,fin.B].map(x=>x.slice(1)),qf=sf.flatMap(id=>[byId[id].A,byId[id].B].map(x=>x.slice(1)));
+  const anc=id=>{const o=[];for(let c=id;c;c=up[c])o.push(c);return o};
+  return Array.from({length:n},(_,i)=>{const p='p'+(i+1),g=G.find(g=>g.A==p||g.B==p),o=g.A==p?g.B:g.A,a=anc(g.id);
+    const opp=o[0]=='p'?{slot:+o.slice(1)-1}:{x:(()=>{const xg=byId[o.slice(1)];return[xg.A,xg.B].filter(z=>z[0]=='p').map(z=>+z.slice(1)-1)})()};
+    return{i,g:g.id,...opp,play:!!up[g.id]&&opp.slot!=null&&G.some(h=>(h.A=='w'+g.id||h.B=='w'+g.id)&&[h.A,h.B].some(z=>z[0]=='p')),half:a.includes(sf[0])?0:1,q:qf.findIndex(id=>a.includes(id)),r16:a.find(id=>qf.some(q=>byId[q].A=='w'+id||byId[q].B=='w'+id))}})}
+function placeScore(A,I,E){let sc=0,byeS={};const nS=new Set(E.map(e=>e.s)).size,pair={},add=(a,b,w)=>{if(!a||!b)return;const k=a.s<b.s?a.s+'|'+b.s:b.s+'|'+a.s;pair[k]=(pair[k]||0)+w};
+  const h={};A.forEach((e,i)=>{if(!e)return;const k=e.s;(h[k]||=[]).push(I[i].half)});for(const k in h)if(h[k].length==2&&h[k][0]==h[k][1])sc+=1e6;
+  A.forEach((e,i)=>{if(!e)return;const f=I[i];let bye=false;if(f.slot!=null){const o=A[f.slot];bye=!o;if(o&&i<f.slot)add(e,o,1);if(o&&f.play)sc+=Math.max(0,2*nS-e.v)*2}else{const xs=f.x.map(j=>A[j]).filter(Boolean);bye=!xs.length;xs.forEach(o=>add(e,o,.5))}
+    if(bye){byeS[e.s]=(byeS[e.s]||0)+1;sc+=e.v*3}if(e.seed==1&&e.r<4)sc+=0});
+  for(const k in byeS)if(byeS[k]>1)sc+=1e5;for(const k in pair)if(pair[k]>1)sc+=(pair[k]-1)*400;
+  const q={};A.forEach((e,i)=>{if(e&&e.seed==1&&e.r<4){q[I[i].q]=(q[I[i].q]||0)+1}});for(const k in q)if(q[k]>1)sc+=300*(q[k]-1);
+  const rc={};I.forEach((f,i)=>{rc[f.r16]=(rc[f.r16]||0)+(A[i]?1:0)});for(const k in rc)if(!rc[k])sc+=800;
+  let t1=0,b1=0;A.forEach((e,i)=>{if(e&&e.seed==1)I[i].half?b1++:t1++});sc+=Math.abs(t1-b1)*20;return sc}
+function placeDraw(E,T0){const I=slotInfo(T0),n=I.length;let best=null,bs=Infinity;const sols=[];
+  for(let r=0;r<25;r++){let A=shuffle([...E,...Array(Math.max(0,n-E.length)).fill(null)]).slice(0,n),cur=placeScore(A,I,E);
+    for(let it=0;it<1200;it++){const i=Math.floor(Math.random()*n),j=Math.floor(Math.random()*n);if(i==j)continue;[A[i],A[j]]=[A[j],A[i]];const v=placeScore(A,I,E);if(v<=cur)cur=v;else[A[i],A[j]]=[A[j],A[i]]}
+    sols.push([cur,A]);if(cur<bs){bs=cur;best=A}}
+  const near=sols.filter(x=>x[0]<=bs+30);const pick=near[Math.floor(Math.random()*near.length)][1];
+  const byes={};pick.forEach((e,i)=>{if(!e)return;const f=I[i],b=f.slot!=null?!pick[f.slot]:!f.x.some(j=>pick[j]);if(b)byes[e.s]=(byes[e.s]||0)+1});
+  return{A:pick,score:placeScore(pick,I,E),twoByes:Object.keys(byes).filter(k=>byes[k]>1)}}
 async function buildReg(){try{const[e0,p0]=await Promise.all([HUB.allEntries(),HUB.cpins()]);ENT=e0;CP=p0}catch{return toast('Couldn’t load sign-ups. Check the connection.')}const ta=$('#sform [name=codes]'),L=regList().filter(r=>r.adm?.s=='in');
   const have=codesFrom(ta.value);L.forEach(r=>{if(!have[r.school]){let c=defCode(r.school);const used=new Set(Object.values(have));for(let i=0;used.has(c)&&i<26;i++)c=defCode(r.school).slice(0,2)+'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[i];have[r.school]=c}});ta.value=Object.entries(have).map(([s,c])=>s+' | '+c).join('\n');
-  const lab=BDT.reg.lab;let n=0,over=0;
-  for(const[k]of D5){const S=drOf(k+'h');S.length=0;for(let i=0;i<20;i++)S.push('');
-    const sch=shuffle(Object.keys(have).filter(s=>{const B=L.find(x=>x.school==s)?.info?.bad||{};return[1,2].some(sn=>entryName(B,k+'h',sn))}));if(sch.length>10)over=1;
-    sch.slice(0,10).forEach((s,i)=>{const B=L.find(x=>x.school==s)?.info?.bad||{};[1,2].forEach(sn=>{const nmv=entryName(B,k+'h',sn);if(nmv){S[lab.indexOf('ABCDEFGHIJ'[i]+sn)]=nmv+'|'+s+'|'+have[s]+sn;n++}})})}
-  setDirty=true;$('#drw').innerHTML=drawGrid();toast(over?'Only 10 schools fit a regional draw. Check the draws.':n?`Placed ${n} entries in a new random order. Check the draws, then save.`:'No coach entries found yet for confirmed schools.')}
+  const rank=Object.keys(have),nS=rank.length;let n=0;const warn=[];
+  for(const[k]of D5){const S=drOf(k+'h');S.length=0;const E=[];
+    rank.forEach((s,r)=>{const B=L.find(x=>x.school==s)?.info?.bad||{};[1,2].forEach(sn=>{const nmv=entryName(B,k+'h',sn);if(nmv)E.push({s,seed:sn,r,v:r+(sn==2?nS/2:0),slot:nmv+'|'+s+'|'+have[s]+sn})})});
+    if(E.length>20){warn.push(`${dshort(k)}: ${E.length} entries, only 20 fit`);E.length=20}
+    const P=placeDraw(E,BDT.reg);P.A.forEach((e,i)=>S[i]=e?e.slot:'');n+=E.length;if(P.twoByes.length)warn.push(`${dshort(k)}: ${P.twoByes.join(', ')} ha${P.twoByes.length>1?'ve':'s'} two byes (not enough entries to avoid it)`)}
+  setDirty=true;$('#drw').innerHTML=drawGrid();toast(warn.length?warn.join('. ')+'.':n?`Placed ${n} entries. Each division has its own order. Check the draws, then save.`:'No coach entries found yet for confirmed schools.')}
 // Open draws: Seed 1 entries take the top seeds, then each Seed 2 entry takes the best seed left in the other half from its school's Seed 1
 function openSeed(O){const top=[0,7,4,3],out=Array(8).fill(''),first=[],second=[],seen={};O.forEach(v=>{const s=v.split('|')[1];(seen[s]?second:first).push(v);seen[s]=1});
   first.slice(0,8).forEach((v,i)=>out[i]=v);for(const v of second){const s=v.split('|')[1],at=out.findIndex(x=>x&&x.split('|')[1]==s),half=top.includes(at),i=[...Array(8).keys()].find(j=>!out[j]&&top.includes(j)!=half)??out.findIndex(x=>!x);if(i>=0&&i<8)out[i]=v}return out}
