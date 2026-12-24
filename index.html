@@ -3208,6 +3208,9 @@ function placeScore(A,I,E){let sc=0,byeS={};const nS=new Set(E.map(e=>e.s)).size
   for(const k in byeS)if(byeS[k]>1)sc+=1e5;for(const k in pair)if(pair[k]>1)sc+=(pair[k]-1)*400;
   const q={};A.forEach((e,i)=>{if(e&&e.seed==1&&e.r<4){q[I[i].q]=(q[I[i].q]||0)+1}});for(const k in q)if(q[k]>1)sc+=300*(q[k]-1);
   const rc={};I.forEach((f,i)=>{rc[f.r16]=(rc[f.r16]||0)+(A[i]?1:0)});for(const k in rc)if(!rc[k])sc+=800;
+  // play-ins only for entries beyond 16, so a play-in winner never meets a bye; a lone entry in a play-in slot is moved to an open direct slot
+  let full=0,lone=0,emptyD=0;I.forEach((f,i)=>{if(f.play){if(A[i]&&A[f.slot]){if(i<f.slot)full++}else if(A[i])lone++}else if(!A[i])emptyD++});
+  sc+=Math.max(0,full-Math.max(0,E.length-16))*5e5+Math.min(lone,emptyD)*200;
   let t1=0,b1=0;A.forEach((e,i)=>{if(e&&e.seed==1)I[i].half?b1++:t1++});sc+=Math.abs(t1-b1)*20;return sc}
 function placeDraw(E,T0){const I=slotInfo(T0),n=I.length;let best=null,bs=Infinity;const sols=[];
   for(let r=0;r<25;r++){let A=shuffle([...E,...Array(Math.max(0,n-E.length)).fill(null)]).slice(0,n),cur=placeScore(A,I,E);
